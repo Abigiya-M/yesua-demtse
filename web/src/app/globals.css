@@ -210,10 +210,10 @@ html[lang="am"] h3 {
 
 /* The illustration fades into the section on the side that faces the words. */
 .purpose-art {
-  -webkit-mask-image: linear-gradient(to right, #000 78%, transparent);
-  mask-image: linear-gradient(to right, #000 78%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 78%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 78%, transparent);
 }
-@media (max-width: 1023px) {
+@media (max-width: 767px) {
   .purpose-art {
     -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent), linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
     -webkit-mask-composite: source-in;
