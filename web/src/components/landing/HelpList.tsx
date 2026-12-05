@@ -113,7 +113,7 @@ export default function HelpList() {
   const round = "flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface-card text-ink shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary hover:text-primary active:scale-95";
 
   return (
-    <section id="help" className="overflow-clip bg-surface-card py-16 lg:py-20">
+    <section id="help" className="overflow-clip bg-surface-card pt-12 pb-16 lg:pt-14 lg:pb-20">
       <div className="reveal mx-auto flex max-w-3xl flex-col items-center gap-3 px-4 text-center">
         <span className="text-[11px] font-semibold uppercase tracking-[0.11em] text-primary">{t("help_eyebrow")}</span>
         <h2 className="font-headline text-[2rem] font-semibold leading-[1.12] tracking-tight text-balance text-ink lg:text-5xl">{t("help_title")}</h2>
@@ -154,7 +154,7 @@ export default function HelpList() {
         style={ready ? { perspective: "1300px" } : undefined}
         className={
           ready
-            ? "relative mt-10 h-[26rem] touch-pan-y select-none lg:mt-12 lg:h-[28rem]"
+            ? "relative mt-2 h-[26rem] touch-pan-y select-none lg:mt-0 lg:h-[28rem]" // the middle cards are smaller, so the stage already leaves room under the heading
             : "mt-10 flex gap-4 overflow-x-auto px-4 pb-4" // before the page is interactive: a simple row you can scroll
         }
       >
@@ -194,7 +194,7 @@ export default function HelpList() {
       </div>
 
       {ready && (
-        <div className="mt-6 flex items-center justify-center gap-3">
+        <div className="mt-2 flex items-center justify-center gap-3">
           <button type="button" aria-label={t("carousel_prev")} onClick={() => nudge(1)} className={round}>
             <ArrowLeft size={18} aria-hidden="true" />
           </button>
