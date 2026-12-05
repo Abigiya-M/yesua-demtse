@@ -1,5 +1,5 @@
 // All backend calls go through this file (PDR section 9).
-import { mockGetServices, mockReportFailure, mockSendMessage, mockShare } from "./mock";
+import { mockGetCases, mockGetServices, mockReportFailure, mockSendMessage, mockShare } from "./mock";
 
 // Set NEXT_PUBLIC_API_BASE (for example http://localhost:8000) to use the real backend.
 // When it is empty the app uses built-in mock replies.
@@ -105,7 +105,7 @@ export type Handoff = { consent_id: string; case_id: string; status: HandoffStat
 // Two steps on purpose: the consent record is written first, and a case can only be
 // created with a valid consent_id. Only the fields she ticked are sent.
 export async function shareWithVolunteer(sessionId: string | null, fields: SharedFields): Promise<Handoff> {
-  if (USE_MOCKS) return mockShare();
+  if (USE_MOCKS) return mockShare(fields);
   const post = async (path: string, body: unknown) => {
     const res = await fetch(`${API_BASE}${path}`, {
       method: "POST",
@@ -152,4 +152,26 @@ export function deleteSession(sessionId: string | null): void {
   } catch {
     /* leaving the page must never be blocked by a network error */
   }
+}
+
+// ---- Responder portal: GET /cases (role-based on the backend, PDR FR-10) ----
+
+export type CaseStatus = "waiting" | "accepted" | "referred" | "declined";
+
+// A consented case. It holds only the fields she approved: never a name, never chat text.
+export type Case = {
+  case_id: string;
+  level: DangerLevel;
+  status: CaseStatus;
+  created_at: string; // ISO time the case was created
+  shared: SharedFields;
+  consent: { consent_id: string; given_at: string; fields_shared: ConsentField[] };
+};
+
+export async function getCases(): Promise<Case[]> {
+  if (USE_MOCKS) return mockGetCases();
+  // TODO(backend): send the responder's login token once staff login exists.
+  const res = await fetch(`${API_BASE}/cases`);
+  if (!res.ok) throw new Error(`GET /cases failed: ${res.status}`);
+  return (await res.json()).cases;
 }

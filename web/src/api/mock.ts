@@ -2,7 +2,7 @@
 // In the real product the backend's danger rules decide the level, never this file.
 // Replies here contain no laws, numbers or addresses on purpose: those must come
 // from the reviewed library through the API (PDR NFR-12).
-import type { Handoff, MessageResponse, Service } from "./client";
+import type { Case, ConsentField, DangerLevel, Handoff, MessageResponse, Service, SharedFields } from "./client";
 
 const DANGER_WORDS = [
   "danger", "scared", "afraid", "kill", "weapon", "right now", "hurt me",
@@ -116,9 +116,61 @@ export async function mockReportFailure(service: Service, lang: "en" | "am"): Pr
   return next ? localize(next, lang) : null;
 }
 
-// ---- Consent and handoff ----
+// ---- Consent, handoff and the responder queue ----
 // MOCK ONLY: nothing leaves the browser and no volunteer receives anything.
-export async function mockShare(): Promise<Handoff> {
+// SYNTHETIC cases: invented for the demo, not based on any real person.
+const minutesAgo = (m: number) => new Date(Date.now() - m * 60000).toISOString();
+
+function syntheticCase(n: number, level: DangerLevel, status: Case["status"], waited: number, shared: SharedFields): Case {
+  const at = minutesAgo(waited);
+  return {
+    case_id: `demo-${n}`,
+    level,
+    status,
+    created_at: at,
+    shared,
+    consent: { consent_id: `demo-consent-${n}`, given_at: at, fields_shared: Object.keys(shared) as ConsentField[] },
+  };
+}
+
+let mockCases: Case[] = [
+  syntheticCase(1, "high", "waiting", 260, { case_type: "domestic_violence", region: "addis_ababa", urgency: "today", contact_method: "Telegram, evenings only", help_wanted: "protection_info" }),
+  syntheticCase(2, "high", "waiting", 165, { case_type: "sexual_violence", region: "adama", urgency: "today", help_wanted: "help_reporting" }),
+  syntheticCase(3, "high", "accepted", 75, { case_type: "sextortion", region: "addis_ababa", urgency: "today", contact_method: "This chat only", help_wanted: "legal_advice" }),
+  syntheticCase(4, "medium", "waiting", 190, { case_type: "domestic_violence", region: "adama", urgency: "this_week", help_wanted: "legal_advice" }),
+  syntheticCase(5, "medium", "referred", 110, { case_type: "sextortion", region: "other", urgency: "this_week", help_wanted: "help_reporting" }),
+  syntheticCase(6, "low", "accepted", 95, { case_type: "other", region: "addis_ababa", urgency: "not_urgent", help_wanted: "legal_advice" }),
+  syntheticCase(7, "low", "declined", 40, { case_type: "other", urgency: "not_urgent", help_wanted: "other" }),
+];
+
+// Lets a staff tab see a demo case created in a survivor tab of the same browser.
+// Nothing is written to storage: the message only reaches tabs that are open right now.
+const demoChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("dn_demo") : null;
+demoChannel?.addEventListener("message", (e) => {
+  const incoming = e.data?.newCase as Case | undefined;
+  if (incoming && !mockCases.some((c) => c.case_id === incoming.case_id)) mockCases = [incoming, ...mockCases];
+});
+
+export async function mockShare(fields: SharedFields): Promise<Handoff> {
   await new Promise((r) => setTimeout(r, 500));
-  return { consent_id: `mock-consent-${crypto.randomUUID()}`, case_id: `mock-case-${crypto.randomUUID()}`, status: "sent" };
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
+  // Mock rule only. In the real product the backend's triage sets the danger level.
+  const level: DangerLevel = fields.urgency === "today" ? "high" : fields.urgency === "this_week" ? "medium" : "low";
+  const newCase: Case = {
+    case_id: `mock-case-${id}`,
+    level,
+    status: "waiting",
+    created_at: now,
+    shared: fields,
+    consent: { consent_id: `mock-consent-${id}`, given_at: now, fields_shared: Object.keys(fields) as ConsentField[] },
+  };
+  mockCases = [newCase, ...mockCases];
+  demoChannel?.postMessage({ newCase });
+  return { consent_id: newCase.consent.consent_id, case_id: newCase.case_id, status: "sent" };
+}
+
+export async function mockGetCases(): Promise<Case[]> {
+  await new Promise((r) => setTimeout(r, 300));
+  return mockCases.map((c) => ({ ...c }));
 }
