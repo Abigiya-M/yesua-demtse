@@ -20,6 +20,8 @@ import {
 
 // Set NEXT_PUBLIC_API_BASE (for example http://localhost:8000) to use the real backend.
 // When it is empty the app uses built-in mock replies.
+import { getStaffSession } from "@/lib/staffAuth";
+
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "";
 export const USE_MOCKS = API_BASE === "";
 
@@ -195,8 +197,7 @@ export type CaseActivity = {
 
 export async function getCases(): Promise<Case[]> {
   if (USE_MOCKS) return mockGetCases();
-  // TODO(backend): send the responder's login token once staff login exists.
-  const res = await fetch(`${API_BASE}/cases`);
+  const res = await fetch(`${API_BASE}/cases`, { headers: staffHeaders() });
   if (!res.ok) throw new Error(`GET /cases failed: ${res.status}`);
   return (await res.json()).cases;
 }
@@ -204,7 +205,7 @@ export async function getCases(): Promise<Case[]> {
 // Opening a case is itself logged by the backend (PDR NFR-06). Returns null when it no longer exists.
 export async function getCase(caseId: string): Promise<Case | null> {
   if (USE_MOCKS) return mockGetCase(caseId);
-  const res = await fetch(`${API_BASE}/cases/${encodeURIComponent(caseId)}`);
+  const res = await fetch(`${API_BASE}/cases/${encodeURIComponent(caseId)}`, { headers: staffHeaders() });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`GET /cases/{id} failed: ${res.status}`);
   return res.json();
@@ -215,7 +216,7 @@ export async function updateCase(caseId: string, action: CaseAction, note = ""):
   if (USE_MOCKS) return mockUpdateCase(caseId, action, note);
   const res = await fetch(`${API_BASE}/cases/${encodeURIComponent(caseId)}`, {
     method: "PATCH",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...staffHeaders() },
     body: JSON.stringify({ action, note }),
   });
   if (!res.ok) throw new Error(`PATCH /cases/{id} failed: ${res.status}`);
@@ -255,7 +256,7 @@ export function applyMinGroup(data: Insights): Insights {
 
 export async function getInsights(lang: "en" | "am"): Promise<Insights> {
   if (USE_MOCKS) return applyMinGroup(await mockGetInsights(lang));
-  const res = await fetch(`${API_BASE}/insights?language=${lang}`);
+  const res = await fetch(`${API_BASE}/insights?language=${lang}`, { headers: staffHeaders() });
   if (!res.ok) throw new Error(`GET /insights failed: ${res.status}`);
   return applyMinGroup(await res.json());
 }
@@ -274,7 +275,7 @@ export type AuditEntry = {
 // TODO(backend): this endpoint is not in PDR section 9 yet. Agree the path with the backend team.
 export async function getAuditLog(): Promise<AuditEntry[]> {
   if (USE_MOCKS) return mockGetAuditLog();
-  const res = await fetch(`${API_BASE}/audit-log`);
+  const res = await fetch(`${API_BASE}/audit-log`, { headers: staffHeaders() });
   if (!res.ok) throw new Error(`GET /audit-log failed: ${res.status}`);
   return (await res.json()).entries;
 }
@@ -313,7 +314,7 @@ export type LawEntry = {
 async function adminRequest<T>(path: string, method = "GET", body?: unknown): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     method,
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...staffHeaders() },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (!res.ok) throw new Error(`${method} ${path} failed: ${res.status}`);
@@ -346,5 +347,28 @@ export async function getRights(topic: RightsTopic | null, text: string, lang: "
   if (topic) query.set("case_type", topic);
   const res = await fetch(`${API_BASE}/rights?${query}`);
   if (!res.ok) throw new Error(`GET /rights failed: ${res.status}`);
+  return res.json();
+}
+
+// ---- Staff login (PDR NFR-06: unique logins, role-based access) ----
+// TODO(backend): the login endpoint is not in PDR section 9 yet. Agree the path with the backend team.
+
+export type StaffSession = { token: string; name: string; role: "responder" | "admin" };
+
+// Every staff request carries the responder's token so the backend can check the role and log the action.
+function staffHeaders(): Record<string, string> {
+  const session = getStaffSession();
+  return session ? { Authorization: `Bearer ${session.token}` } : {};
+}
+
+export async function staffLogin(email: string, password: string): Promise<StaffSession> {
+  // MOCK ONLY: accepts anything. There are no real accounts and no real data behind it.
+  if (USE_MOCKS) return { token: "demo-token", name: "Demo responder", role: "admin" };
+  const res = await fetch(`${API_BASE}/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!res.ok) throw new Error(`POST /auth/login failed: ${res.status}`);
   return res.json();
 }
