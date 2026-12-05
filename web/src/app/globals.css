@@ -49,6 +49,18 @@ html[lang="am"] h3 {
   letter-spacing: 0;
 }
 
+/* Fade the edges of the hero illustration into the background (no visible seam). */
+.hero-art {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 26%, #000 92%, transparent),
+    linear-gradient(to bottom, transparent, #000 16%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 26%, #000 92%, transparent),
+    linear-gradient(to bottom, transparent, #000 16%);
+  mask-composite: intersect;
+}
+
 :focus-visible {
   outline: 3px solid var(--color-gold-light);
   outline-offset: 2px;
