@@ -21,7 +21,7 @@
   "hero_title_after": " to be heard.",
   "hero_subtitle": "A safe companion for women facing any kind of violence in Ethiopia. Learn your rights, find a shelter and talk to a legal volunteer. You do not have to give your name.",
   "hero_note": "What happened is not your fault. You choose every step.",
-  "hero_image_alt": "Illustration of a woman wearing an orange headwrap",
+  "hero_image_alt": "Illustration of a woman in a traditional Ethiopian dress, looking calmly to the side",
   "help_eyebrow": "How we can help",
   "help_title": "Support for your next step, all in one place.",
   "help_1_title": "Get help now",
@@ -373,5 +373,15 @@
   "rights_sources": "Where this comes from",
   "rights_not_found_title": "We could not find a clear law for this.",
   "rights_not_found_text": "We do not want to guess. Your question was noted, with no personal details, so that the gap can be reviewed. Would you like to talk to a person?",
-  "rights_sample": "Sample answer for demonstration. It is not real legal information. Real answers appear only after a lawyer has reviewed the law library."
+  "rights_sample": "Sample answer for demonstration. It is not real legal information. Real answers appear only after a lawyer has reviewed the law library.",
+  "login_title": "Responder sign in",
+  "login_email": "Email",
+  "login_password": "Password",
+  "login_submit": "Sign in",
+  "login_signing_in": "Signing in…",
+  "login_note": "For vetted partner staff only. Every view and action is logged.",
+  "login_demo": "Demonstration: any email and password work. No real accounts exist yet.",
+  "login_required": "Enter your email and your password.",
+  "login_error": "Sign in failed. Check your email and password and try again.",
+  "staff_sign_out": "Sign out"
 }
