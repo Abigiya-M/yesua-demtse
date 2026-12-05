@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { Info, LogOut, RotateCcw, RotateCw, ShieldCheck, UserRoundX, type LucideIcon } from "lucide-react";
+import { Info, LogOut, ShieldCheck, UserRoundX, type LucideIcon } from "lucide-react";
 import { useLanguage, type TextKey } from "@/i18n/LanguageProvider";
 
 // Privacy promises from PDR section 14. Each one must stay true in the product.
@@ -29,32 +29,30 @@ export default function SafetyCards() {
         <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-6 md:grid-cols-3">
           {CARDS.map((c, i) => (
             <div key={c.title} className="reveal">
-              {/* One button per card: a click, a tap, Enter or Space turns it over. */}
+              {/* One button per card. Pointing at it turns it over and moving away turns it back (see .flip in globals.css).
+                  A tap, Enter or Space also turns it, for touch screens and keyboards. */}
               <button
                 type="button"
                 aria-pressed={flipped[i]}
                 onClick={() => toggle(i)}
+                onMouseLeave={() => flipped[i] && toggle(i)}
                 style={{ "--c": c.color } as CSSProperties}
-                className="flip group block h-80 w-full rounded-3xl text-left transition-transform duration-300 ease-out hover:-translate-y-1.5 active:scale-[0.98]"
+                className="flip block h-80 w-full rounded-3xl text-left"
               >
                 <div className="flip-inner">
                   {/* Front: icon and title, centred, with a tinted corner */}
                   <div
                     aria-hidden={flipped[i]}
-                    className="flip-face flex flex-col items-center justify-center gap-5 overflow-hidden rounded-3xl border border-line bg-white px-6 text-center shadow-[0_14px_34px_-18px_rgba(48,35,31,0.35)] transition-shadow duration-300 group-hover:shadow-[0_24px_44px_-18px_rgba(48,35,31,0.45)]"
+                    className="flip-face flex flex-col items-center justify-center gap-5 overflow-hidden rounded-3xl border border-line bg-white px-6 text-center shadow-[0_14px_34px_-18px_rgba(48,35,31,0.35)]"
                   >
                     <span
                       aria-hidden="true"
-                      className="absolute -bottom-10 -right-10 h-36 w-36 rounded-full bg-[color-mix(in_srgb,var(--c)_14%,white)] transition-transform duration-500 ease-out group-hover:scale-125"
+                      className="absolute -bottom-10 -right-10 h-36 w-36 rounded-full bg-[color-mix(in_srgb,var(--c)_14%,white)]"
                     />
-                    <span className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-[color-mix(in_srgb,var(--c)_12%,white)] text-[var(--c)] transition-transform duration-300 group-hover:scale-110 group-hover:rotate-[-6deg]">
-                      <c.icon size={30} aria-hidden="true" />
+                    <span className="relative flex h-24 w-24 items-center justify-center rounded-3xl bg-[color-mix(in_srgb,var(--c)_12%,white)] text-[var(--c)]">
+                      <c.icon size={46} aria-hidden="true" />
                     </span>
                     <span className="relative font-headline text-2xl font-semibold leading-tight text-balance text-[var(--c)] lg:text-[1.75rem]">{t(c.title)}</span>
-                    <span className="relative inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft">
-                      <RotateCw size={14} aria-hidden="true" />
-                      {t("safety_flip")}
-                    </span>
                   </div>
 
                   {/* Back: the description, on the card's own colour */}
@@ -62,12 +60,8 @@ export default function SafetyCards() {
                     aria-hidden={!flipped[i]}
                     className="flip-face flip-back flex flex-col items-center justify-center gap-4 rounded-3xl bg-[var(--c)] px-5 text-center lg:gap-5 lg:px-7 text-on-primary shadow-[0_24px_44px_-18px_rgba(48,35,31,0.55)]"
                   >
-                    <c.icon size={26} aria-hidden="true" className="opacity-80" />
+                    <c.icon size={38} aria-hidden="true" className="opacity-80" />
                     <span className="text-base font-semibold leading-relaxed text-pretty lg:text-lg">{t(c.text)}</span>
-                    <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-white/80 px-3 py-1.5 text-sm font-semibold">
-                      <RotateCcw size={14} aria-hidden="true" />
-                      {t("safety_back")}
-                    </span>
                   </div>
                 </div>
               </button>
