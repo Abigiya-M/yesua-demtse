@@ -1,0 +1,12 @@
+{
+  "id": "VERIFY_LAW_ID_1",
+  "kind": "law",
+  "title": "[VERIFY] Placeholder — sexual violence provision title",
+  "text_en": "[VERIFY] Placeholder article text about sexual violence, including rape as a crime under Ethiopian law. Replace with a verified citation and wording. Do not use until reviewed.",
+  "text_am": "[VERIFY] ስለ የወሲብ ጥቃት / አስገድዶ መድፈር የሕግ ጽሑፍ ቦታ ያዥ። እስከሚረጋገጥ ድረስ አይጠቀሙ።",
+  "source": "[VERIFY] Source name / gazette — pending legal review",
+  "version_date": "1970-01-01",
+  "last_verified": "1970-01-01",
+  "verified_by": "[VERIFY] pending",
+  "case_types": ["sexual_violence"]
+}

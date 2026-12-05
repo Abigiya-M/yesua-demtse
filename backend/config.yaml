@@ -1,0 +1,99 @@
+# Yesua Demtse (Her Voice) AI pipeline configuration.
+# Model IDs must be EXACT IDs — never aliases (aliases can silently route elsewhere).
+# Replace <EXACT_MODEL_ID> with a current Gemini model ID before production/eval runs.
+
+models:
+  # Choose a current exact model ID from Google AI / Gemini docs; write the ID used into every eval report.
+  triage_model: "<EXACT_MODEL_ID>"
+  reply_model: "<EXACT_MODEL_ID>"
+  safety_model: "<EXACT_MODEL_ID>"
+  lang_model: "<EXACT_MODEL_ID>"
+
+# Per call-type generation knobs (Interactions API: generation_config.temperature / thinking_level).
+# Classification defaults: low temperature for stable JSON; low thinking for triage/safety latency.
+call_settings:
+  triage:
+    temperature: 0.0
+    # minimal keeps crisis triage under the 6s timeout on flash-lite; eval can compare levels.
+    thinking_level: "minimal"
+  reply:
+    temperature: 0.2
+    thinking_level: "low"
+  safety:
+    temperature: 0.0
+    thinking_level: "minimal"
+  lang:
+    temperature: 0.0
+    thinking_level: "minimal"
+
+llm:
+  timeout_seconds: 6
+  max_retries: 1  # one retry after the first attempt (2 attempts total)
+  # Interactions API: store=false — pipeline is stateless and sends full context each call.
+  store_interactions: false
+
+# Gemini safety settings (Interactions API safety_settings). Configurable for eval of blocks/empties.
+# type values: hate_speech | dangerous_content | harassment | sexually_explicit | civic_integrity
+# threshold: off | block_none | block_only_high | block_medium_and_above | block_low_and_above
+# NOTE: GBV crisis triage often contains violence/self-harm wording. Over-strict
+# "dangerous_content" / "harassment" filters can empty or block high-risk messages.
+# Keep these permissive for triage reliability; code rules + our safety.py still gate replies.
+gemini_safety_settings:
+  - type: "hate_speech"
+    threshold: "block_only_high"
+  - type: "dangerous_content"
+    threshold: "off"
+  - type: "harassment"
+    threshold: "off"
+  - type: "sexually_explicit"
+    threshold: "block_only_high"
+
+language:
+  # Share of Ge'ez (U+1200–U+137F) characters that classifies text as fidel Amharic ("am").
+  geez_share_threshold: 0.15
+
+embeddings:
+  # Default multilingual model; override with a small model for local dev.
+  model_name: "BAAI/bge-m3"
+  # Example local-dev override: "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+  min_score: 0.35
+  top_k: 3
+
+retrieval:
+  vector_backend: "memory"  # "memory" (FAISS / numpy fallback) | "pgvector"
+  laws_glob: "data/laws/*.json"
+  index_path: "data/.faiss/laws_index.json"
+
+privacy:
+  # Configurable name list (synthetic / placeholders only). VERIFY before production.
+  name_list:
+    - "Abebe"
+    - "Almaz"
+    - "Tigist"
+    - "Hanna"
+    - "Samuel"
+  # VERIFY: expand with local name lists vetted for the deployment region.
+
+playbooks:
+  directory: "data/playbooks"
+
+services:
+  path: "data/services.json"
+
+rules:
+  path: "data/rules/danger_rules.yaml"
+
+danger_levels:
+  order: ["low", "medium", "high"]
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+
+postgres:
+  # Used when retrieval.vector_backend == "pgvector"
+  dsn_env: "DATABASE_URL"
+
+logging:
+  # Never log message text or model responses that contain user text.
+  level: "INFO"

@@ -1,0 +1,12 @@
+{
+  "id": "VERIFY_LAW_ID_5",
+  "kind": "law",
+  "title": "[VERIFY] Placeholder — workplace / school harassment provision title",
+  "text_en": "[VERIFY] Placeholder article text about workplace or school harassment. Replace with a verified citation and wording. Do not use until reviewed.",
+  "text_am": "[VERIFY] ስለ የስራ ቦታ / ትምህርት ቤት ትንኮሳ የሕግ ጽሑፍ ቦታ ያዥ። እስከሚረጋገጥ ድረስ አይጠቀሙ።",
+  "source": "[VERIFY] Source name / gazette — pending legal review",
+  "version_date": "1970-01-01",
+  "last_verified": "1970-01-01",
+  "verified_by": "[VERIFY] pending",
+  "case_types": ["workplace_or_school_harassment"]
+}
