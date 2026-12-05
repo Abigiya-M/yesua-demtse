@@ -375,5 +375,10 @@
   "back_to_top": "Back to the top of the page",
   "cta_quote_1": "You are not alone…",
   "cta_quote_2": "we walk with you.",
-  "cta_image_alt": "Watercolour illustration of a woman in a traditional white dress standing on a hill, raising her hand toward the rising sun"
+  "cta_image_alt": "Watercolour illustration of a woman in a traditional white dress standing on a hill, raising her hand toward the rising sun",
+  "carousel_prev": "Previous card",
+  "carousel_next": "Next card",
+  "carousel_pause": "Pause the moving cards",
+  "carousel_play": "Start the moving cards",
+  "help_hint": "The cards move slowly. Use the arrows or the pause button to control them."
 }
