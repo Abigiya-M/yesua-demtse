@@ -29,9 +29,17 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#f5f0e7" };
 
+// Runs before the first paint. If disguised mode is on, it hides the app at once so a
+// reload never flashes the real page. Must stay tiny and must never throw.
+const coverScript =
+  "try{if(JSON.parse(localStorage.getItem('dn_prefs')||'{}').disguised===true)document.documentElement.classList.add('dn-cover')}catch(e){}";
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${inter.variable} ${ethiopic.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${cormorant.variable} ${inter.variable} ${ethiopic.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: coverScript }} />
+      </head>
       <body>
         <LanguageProvider>{children}</LanguageProvider>
       </body>
