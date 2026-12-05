@@ -15,13 +15,13 @@ const TOOLS: { href: string; label: TextKey }[] = [
 export default function SiteFooter() {
   const { t } = useLanguage();
   const heading = "text-[11px] font-semibold uppercase tracking-[0.11em] text-gold-light";
-  const link = "text-[15px] text-cream underline-offset-4 hover:text-surface hover:underline";
+  const link = "link-grow w-fit text-[15px] text-cream hover:text-surface";
 
   return (
     <>
       <TiletBorder />
-      <footer className="bg-ink px-4 py-12 text-cream lg:px-6">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 md:grid-cols-12">
+      <footer className="bg-ink px-4 py-12 text-cream sm:px-6 lg:px-10">
+        <div className="mx-auto grid max-w-[88rem] grid-cols-1 gap-8 md:grid-cols-12">
           <div className="flex flex-col gap-3 md:col-span-5">
             <div className="flex items-center gap-2.5">
               <span className="flex h-8 w-8 items-center justify-center rounded-full border border-gold-light text-gold-light">
