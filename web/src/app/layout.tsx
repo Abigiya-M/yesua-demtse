@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Inter, Noto_Sans_Ethiopic } from "next/font/google";
+import { Caveat, Cormorant_Garamond, Inter, Noto_Sans_Ethiopic } from "next/font/google";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import "./globals.css";
 
@@ -12,6 +12,8 @@ const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
   display: "swap",
 });
+// Handwriting, used for one short line in the closing section.
+const caveat = Caveat({ subsets: ["latin"], weight: ["500"], variable: "--font-caveat", display: "swap", preload: false });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const ethiopic = Noto_Sans_Ethiopic({
   subsets: ["ethiopic"],
@@ -36,7 +38,7 @@ const coverScript =
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${cormorant.variable} ${inter.variable} ${ethiopic.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${cormorant.variable} ${inter.variable} ${ethiopic.variable} ${caveat.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: coverScript }} />
       </head>
