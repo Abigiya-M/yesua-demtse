@@ -9,15 +9,10 @@ export default function Hero() {
   const { t } = useLanguage();
 
   return (
-    <section className="relative overflow-hidden bg-hero pt-16">
-      {/* Soft ivory wash behind the text so it stays easy to read */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 hidden w-2/3 bg-linear-to-r from-surface via-surface/85 to-transparent lg:block"
-      />
-
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-4 pt-12 lg:px-10 lg:py-28">
-        <div className="flex max-w-xl flex-col items-start gap-6">
+    <section className="overflow-hidden bg-hero pt-28">
+      {/* Same container as the header, so the text and the image line up with it */}
+      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-8 px-4 lg:grid-cols-12 lg:px-10">
+        <div className="flex max-w-xl flex-col items-start gap-6 pt-10 lg:col-span-7 lg:self-center lg:py-20">
           <span className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">
             {t("hero_eyebrow")}
           </span>
@@ -48,17 +43,17 @@ export default function Hero() {
 
           <p className="w-full border-t border-line pt-4 text-[15px] text-ink-soft">{t("hero_note")}</p>
         </div>
-      </div>
 
-      <div className="hero-art relative mx-auto h-72 w-full max-w-sm lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-1/2 lg:max-w-none">
-        <Image
-          src="/images/hero.webp"
-          alt={t("hero_image_alt")}
-          fill
-          priority
-          sizes="(min-width: 1024px) 50vw, 384px"
-          className="object-contain object-bottom"
-        />
+        <div className="hero-art relative mx-auto aspect-[1145/1374] w-64 lg:col-span-5 lg:mx-0 lg:w-full lg:self-end">
+          <Image
+            src="/images/Ethiopian Elegance in Quiet Profile.png"
+            alt={t("hero_image_alt")}
+            fill
+            priority
+            sizes="(min-width: 1280px) 480px, (min-width: 1024px) 40vw, 256px"
+            className="object-contain object-bottom"
+          />
+        </div>
       </div>
     </section>
   );
