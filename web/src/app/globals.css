@@ -5,12 +5,12 @@
   --color-primary: #963426;
   --color-primary-hover: #b84735;
   --color-on-primary: #fffdf9;
+  --color-primary-soft: #ffdbce; /* tint behind icons */
 
   --color-surface: #f5f0e7;
   --color-surface-low: #faf6ee;
   --color-surface-card: #fffdf9;
   --color-surface-high: #e7e2d9;
-  --color-hero: #f3e8d7;
 
   --color-ink: #30231f;
   --color-ink-soft: #53433f;
@@ -29,7 +29,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 7.5rem; /* keeps anchored sections clear of the fixed bars */
+  scroll-padding-top: 4rem; /* keeps anchored sections clear of the fixed bars */
 }
 
 body {
@@ -49,14 +49,20 @@ html[lang="am"] h3 {
   letter-spacing: 0;
 }
 
-/* Fade the edges of the hero illustration into the background (no visible seam). */
-.hero-art {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 98%, transparent),
-    linear-gradient(to bottom, transparent, #000 8%);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent, #000 12%, #000 98%, transparent),
-    linear-gradient(to bottom, transparent, #000 8%);
-  mask-composite: intersect;
+/* Woven band inspired by tibeb, the patterned border of Ethiopian dresses. */
+.tibeb-divider {
+  height: 10px;
+  width: 100%;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #963426 0 10px,
+    #b89a62 10px 14px,
+    #30231f 14px 20px,
+    #b89a62 20px 24px,
+    #f5f0e7 24px 28px
+  );
+  border-top: 1px solid #30231f;
+  border-bottom: 1px solid #30231f;
 }
 
 /* Disguised mode: hide the app before it can paint (class set in the root layout). */
