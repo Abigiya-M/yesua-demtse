@@ -1,8 +1,27 @@
 // All backend calls go through this file (PDR section 9).
-import { mockGetCases, mockGetServices, mockReportFailure, mockSendMessage, mockShare } from "./mock";
+import {
+  mockGetCase,
+  mockAdminLaws,
+  mockAdminServices,
+  mockGetAuditLog,
+  mockGetCases,
+  mockGetHandoffStatus,
+  mockGetInsights,
+  mockGetRights,
+  mockGetServices,
+  mockReportFailure,
+  mockRevoke,
+  mockSaveLaw,
+  mockSaveService,
+  mockSendMessage,
+  mockShare,
+  mockUpdateCase,
+} from "./mock";
 
 // Set NEXT_PUBLIC_API_BASE (for example http://localhost:8000) to use the real backend.
 // When it is empty the app uses built-in mock replies.
+import { getStaffSession } from "@/lib/staffAuth";
+
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "";
 export const USE_MOCKS = API_BASE === "";
 
@@ -126,14 +145,14 @@ export async function shareWithVolunteer(sessionId: string | null, fields: Share
 
 // TODO(backend): these two endpoints are not in PDR section 9 yet. Agree the paths with the backend team.
 export async function getHandoffStatus(caseId: string): Promise<HandoffStatus> {
-  if (USE_MOCKS) return "sent";
+  if (USE_MOCKS) return mockGetHandoffStatus(caseId);
   const res = await fetch(`${API_BASE}/handoff/${encodeURIComponent(caseId)}/status`);
   if (!res.ok) throw new Error(`GET handoff status failed: ${res.status}`);
   return (await res.json()).status;
 }
 
 export async function revokeConsent(consentId: string): Promise<void> {
-  if (USE_MOCKS) return;
+  if (USE_MOCKS) return mockRevoke(consentId);
   const res = await fetch(`${API_BASE}/consent/${encodeURIComponent(consentId)}/revoke`, { method: "POST" });
   if (!res.ok) throw new Error(`POST consent revoke failed: ${res.status}`);
 }
@@ -166,12 +185,190 @@ export type Case = {
   created_at: string; // ISO time the case was created
   shared: SharedFields;
   consent: { consent_id: string; given_at: string; fields_shared: ConsentField[] };
+  activity: CaseActivity[]; // newest last
+};
+
+export type CaseAction = "accept" | "decline" | "refer";
+export type CaseActivity = {
+  at: string;
+  action: "consent_given" | "viewed" | "accepted" | "declined" | "referred";
+  note?: string;
 };
 
 export async function getCases(): Promise<Case[]> {
   if (USE_MOCKS) return mockGetCases();
-  // TODO(backend): send the responder's login token once staff login exists.
-  const res = await fetch(`${API_BASE}/cases`);
+  const res = await fetch(`${API_BASE}/cases`, { headers: staffHeaders() });
   if (!res.ok) throw new Error(`GET /cases failed: ${res.status}`);
   return (await res.json()).cases;
+}
+
+// Opening a case is itself logged by the backend (PDR NFR-06). Returns null when it no longer exists.
+export async function getCase(caseId: string): Promise<Case | null> {
+  if (USE_MOCKS) return mockGetCase(caseId);
+  const res = await fetch(`${API_BASE}/cases/${encodeURIComponent(caseId)}`, { headers: staffHeaders() });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`GET /cases/{id} failed: ${res.status}`);
+  return res.json();
+}
+
+// PATCH /cases/{id}: accept, decline or refer. The backend writes the audit log entry.
+export async function updateCase(caseId: string, action: CaseAction, note = ""): Promise<Case> {
+  if (USE_MOCKS) return mockUpdateCase(caseId, action, note);
+  const res = await fetch(`${API_BASE}/cases/${encodeURIComponent(caseId)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...staffHeaders() },
+    body: JSON.stringify({ action, note }),
+  });
+  if (!res.ok) throw new Error(`PATCH /cases/{id} failed: ${res.status}`);
+  return res.json();
+}
+
+// ---- Dashboard: GET /insights (aggregated counts only, PDR FR-15) ----
+
+export type InsightRegion = "addis_ababa" | "oromia" | "amhara" | "sidama" | "tigray";
+export type InsightCaseType = "domestic_violence" | "sexual_violence" | "sextortion" | "other";
+
+export type Insights = {
+  synthetic: boolean;
+  min_group: number;
+  kpis: { cases: number; median_minutes_to_referral: number; failed_referral_share: number };
+  by_region_type: { region: InsightRegion; case_type: InsightCaseType; count: number }[];
+  failed_by_region: { region: InsightRegion; referrals: number; failed: number }[];
+  referral_gaps: { region: InsightRegion; service_type: ServiceType; reason: FailureReason; count: number }[];
+  legal_gap_flags: { flag_id: string; note: string; count: number }[];
+};
+
+export const MIN_GROUP = 5;
+
+// Second guard (PDR NFR-08). The backend already drops small groups; the page never trusts that.
+// A count under the minimum is removed here so it can never reach the screen.
+export function applyMinGroup(data: Insights): Insights {
+  const min = Math.max(MIN_GROUP, data.min_group || 0);
+  return {
+    ...data,
+    min_group: min,
+    by_region_type: data.by_region_type.filter((r) => r.count >= min),
+    failed_by_region: data.failed_by_region.filter((r) => r.failed >= min && r.referrals >= min),
+    referral_gaps: data.referral_gaps.filter((r) => r.count >= min),
+    legal_gap_flags: data.legal_gap_flags.filter((r) => r.count >= min),
+  };
+}
+
+export async function getInsights(lang: "en" | "am"): Promise<Insights> {
+  if (USE_MOCKS) return applyMinGroup(await mockGetInsights(lang));
+  const res = await fetch(`${API_BASE}/insights?language=${lang}`, { headers: staffHeaders() });
+  if (!res.ok) throw new Error(`GET /insights failed: ${res.status}`);
+  return applyMinGroup(await res.json());
+}
+
+// ---- Audit log (PDR NFR-06, NFR-07): read-only ----
+
+export type AuditAction = "viewed" | "accepted" | "declined" | "referred" | "consent_given" | "consent_revoked";
+export type AuditEntry = {
+  log_id: string;
+  at: string;
+  actor: string | null; // staff member, or null when the survivor did it herself
+  action: AuditAction;
+  case_id: string;
+};
+
+// TODO(backend): this endpoint is not in PDR section 9 yet. Agree the path with the backend team.
+export async function getAuditLog(): Promise<AuditEntry[]> {
+  if (USE_MOCKS) return mockGetAuditLog();
+  const res = await fetch(`${API_BASE}/audit-log`, { headers: staffHeaders() });
+  if (!res.ok) throw new Error(`GET /audit-log failed: ${res.status}`);
+  return (await res.json()).entries;
+}
+
+// ---- Admin: service directory and law library (PDR 12.2) ----
+// TODO(backend): these admin endpoints are not in PDR section 9 yet. Agree the paths with the backend team.
+
+// Admin view of a directory entry. `verified` false means survivors never see it (PDR 11.3).
+export type AdminService = {
+  entry_id: string; // empty string for a new entry
+  name: string;
+  type: ServiceType;
+  town: Town;
+  phone: string;
+  hours: string;
+  serves: string;
+  status: ServiceStatus;
+  verified: boolean;
+  verified_by: string;
+  last_verified: string; // ISO date or ""
+};
+
+// One article per entry (PDR 11.2). `reviewed` false means it is never used in an answer.
+export type LawEntry = {
+  entry_id: string; // empty string for a new entry
+  law_name: string;
+  article: string;
+  version_date: string;
+  summary_en: string;
+  summary_am: string;
+  reviewed: boolean;
+  reviewer: string;
+  review_date: string; // ISO date or ""
+};
+
+async function adminRequest<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    method,
+    headers: { "Content-Type": "application/json", ...staffHeaders() },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`${method} ${path} failed: ${res.status}`);
+  return res.json();
+}
+
+export const getAdminServices = (): Promise<AdminService[]> =>
+  USE_MOCKS ? mockAdminServices() : adminRequest("/admin/services");
+export const saveAdminService = (entry: AdminService): Promise<AdminService> =>
+  USE_MOCKS ? mockSaveService(entry) : adminRequest("/admin/services", entry.entry_id ? "PUT" : "POST", entry);
+export const getLawEntries = (): Promise<LawEntry[]> => (USE_MOCKS ? mockAdminLaws() : adminRequest("/admin/laws"));
+export const saveLawEntry = (entry: LawEntry): Promise<LawEntry> =>
+  USE_MOCKS ? mockSaveLaw(entry) : adminRequest("/admin/laws", entry.entry_id ? "PUT" : "POST", entry);
+
+// ---- Know my rights: GET /rights (PDR FR-05, FR-06) ----
+
+export type RightsTopic = "sexual_violence" | "domestic_violence" | "sextortion" | "other";
+export type RightsAnswer = {
+  found: boolean; // false: no clear provision. The backend logs a legal gap flag.
+  is_crime: string;
+  rights: string[];
+  next_steps: string[];
+  sources: Source[]; // every answer must name its law, article and version date
+  sample?: boolean; // true for demo answers that are not real legal information
+};
+
+export async function getRights(topic: RightsTopic | null, text: string, lang: "en" | "am"): Promise<RightsAnswer> {
+  if (USE_MOCKS) return mockGetRights(topic, lang);
+  const query = new URLSearchParams({ language: lang, text });
+  if (topic) query.set("case_type", topic);
+  const res = await fetch(`${API_BASE}/rights?${query}`);
+  if (!res.ok) throw new Error(`GET /rights failed: ${res.status}`);
+  return res.json();
+}
+
+// ---- Staff login (PDR NFR-06: unique logins, role-based access) ----
+// TODO(backend): the login endpoint is not in PDR section 9 yet. Agree the path with the backend team.
+
+export type StaffSession = { token: string; name: string; role: "responder" | "admin" };
+
+// Every staff request carries the responder's token so the backend can check the role and log the action.
+function staffHeaders(): Record<string, string> {
+  const session = getStaffSession();
+  return session ? { Authorization: `Bearer ${session.token}` } : {};
+}
+
+export async function staffLogin(email: string, password: string): Promise<StaffSession> {
+  // MOCK ONLY: accepts anything. There are no real accounts and no real data behind it.
+  if (USE_MOCKS) return { token: "demo-token", name: "Demo responder", role: "admin" };
+  const res = await fetch(`${API_BASE}/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!res.ok) throw new Error(`POST /auth/login failed: ${res.status}`);
+  return res.json();
 }
