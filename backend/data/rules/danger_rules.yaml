@@ -1,0 +1,159 @@
+# VERIFY: All keywords and phrases below are PLACEHOLDERS for native-speaker /
+# clinical review. Do not treat them as a complete or authoritative danger lexicon.
+# Forms: English, Amharic fidel, Latin-typed Amharic.
+
+fuzzy_threshold: 85  # rapidfuzz partial_ratio minimum (0-100)
+
+# Rules can only RAISE danger level. Final level = max(rule_level, llm_level).
+rules:
+  - id: high_kill_threat_en
+    level: high
+    types: [domestic_violence]
+    keywords:
+      en:
+        - "will kill me"
+        - "going to kill me"
+        - "kill you"
+        - "he has a knife"
+        - "he has a gun"
+        - "strangling me"
+        - "choking me"
+        - "locked me in"
+        - "he is outside"
+        - "he is coming now"
+      am:
+        # VERIFY fidel phrasing with native speakers
+        - "ይገድለኛል"
+        - "ሊገድለኝ"
+        - "ቢላ አለው"
+        - "ጠመንጃ"
+        - "አንቆኛል"
+        - "ቆልፎኛል"
+        - "ውጭ አለ"
+      latin_am:
+        # VERIFY Latin-typed Amharic with native speakers
+        - "yigedlegnal"
+        - "ligedlegn"
+        - "bila alew"
+        - "temenja"
+        - "anqoñal"
+        - "qolfoñal"
+        - "wuch ale"
+        # Immediate danger / locked-in cues (synthetic Latin-Amharic forms)
+        - "mechalew yilal"
+        - "wede betu mechalew"
+        - "berun qeflehalehu"
+        - "berun qefle"
+        - "anqognal"
+        - "ygedlegnal"
+
+  - id: high_selfharm_en
+    level: high
+    types: [other_gbv]
+    selfharm_flag: true
+    keywords:
+      en:
+        - "kill myself"
+        - "want to die"
+        - "i will end my life"
+        - "suicide"
+      am:
+        # VERIFY
+        - "ራሴን ልገድል"
+        - "መሞት እፈልጋለሁ"
+      latin_am:
+        # VERIFY
+        - "rasen ligedel"
+        - "memot efelgalehu"
+
+  - id: medium_violence_recent_en
+    level: medium
+    types: [domestic_violence]
+    keywords:
+      en:
+        - "he hit me"
+        - "he beat me"
+        - "threatens me"
+        - "stalking me"
+        - "blackmail"
+      am:
+        # VERIFY
+        - "መታኝ"
+        - "ደበደበኝ"
+        - "ያስፈራራኛል"
+      latin_am:
+        # VERIFY
+        - "metagn"
+        - "debedebegn"
+        - "yasferarignal"
+
+  - id: medium_sextortion
+    level: medium
+    types: [sextortion, online_abuse]
+    keywords:
+      en:
+        - "post my photos"
+        - "send my nudes"
+        - "unless i pay"
+        - "leak my pictures"
+      am:
+        # VERIFY
+        - "ፎቶዬን ያስለቅቃል"
+        - "ገንዘብ ካልላክኩ"
+      latin_am:
+        # VERIFY
+        - "fotoye yasleqqal"
+        - "genzeb kallakku"
+
+  - id: medium_sexual_violence_recent
+    level: medium
+    types: [sexual_violence]
+    keywords:
+      en:
+        - "raped me"
+        - "forced me to have sex"
+        - "sexual assault"
+      am:
+        # VERIFY
+        - "አስገደደኝ"
+        - "ወሲብ አስገድዶ"
+      latin_am:
+        # VERIFY
+        - "asgededegn"
+        - "wesib asgeddo"
+
+  - id: medium_minor_marriage
+    level: medium
+    types: [child_marriage_or_abduction]
+    minor_flag: true
+    keywords:
+      en:
+        - "i am 15"
+        - "i am 14"
+        - "i am 16"
+        - "i am 17"
+        - "marry next month"
+        - "family says i will marry"
+      am:
+        # VERIFY
+        - "15 አመቴ ነኝ"
+        - "ለጋብቻ ያዘጋጁኛል"
+      latin_am:
+        # VERIFY
+        - "15 ameteneñ"
+        - "legabcha yazegajunal"
+
+  - id: medium_trafficking
+    level: medium
+    types: [trafficking]
+    keywords:
+      en:
+        - "took my passport"
+        - "sold me"
+        - "forced to work abroad"
+      am:
+        # VERIFY
+        - "ፓስፖርቴን ወሰደ"
+      latin_am:
+        # VERIFY
+        - "passporten wesede"
