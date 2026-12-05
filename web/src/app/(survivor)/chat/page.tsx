@@ -96,7 +96,7 @@ export default function ChatPage() {
             return (
               <div key={item.id} className="message-in flex items-end justify-end gap-2.5">
                 <div className="flex max-w-[78%] flex-col items-end gap-1">
-                  <p className="whitespace-pre-line rounded-2xl rounded-br-md bg-primary px-4 py-3 text-pretty text-on-primary shadow-[0_8px_18px_-8px_rgba(150,52,38,0.5)]">
+                  <p className="whitespace-pre-line rounded-2xl rounded-br-md bg-primary px-4 py-3 text-pretty text-on-primary shadow-[0_8px_18px_-8px_rgba(34,34,38,0.28)]">
                     <span className="sr-only">{t("chat_you")}: </span>
                     {item.text}
                   </p>

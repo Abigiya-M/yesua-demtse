@@ -44,7 +44,7 @@ export default function GetHelpNowPage() {
             href="/"
             className="inline-flex min-h-11 items-center gap-2 self-start pt-2 text-[15px] font-semibold text-primary underline-offset-4 hover:underline"
           >
-            <ArrowLeft size={18} aria-hidden="true" />
+            <ArrowLeft size={20} aria-hidden="true" />
             {t("back")}
           </Link>
         </div>

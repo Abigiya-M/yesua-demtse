@@ -5,7 +5,7 @@ import Logo from "@/components/landing/Logo";
 export function BotAvatar({ size = "h-9 w-9" }: { size?: string }) {
   return (
     <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-full bg-primary text-on-primary shadow-sm ${size}`}>
-      <Logo size={18} />
+      <Logo size={20} />
     </span>
   );
 }
@@ -14,7 +14,7 @@ export function BotAvatar({ size = "h-9 w-9" }: { size?: string }) {
 export function UserAvatar() {
   return (
     <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-cream text-ink-soft">
-      <UserRound size={18} />
+      <UserRound size={20} />
     </span>
   );
 }

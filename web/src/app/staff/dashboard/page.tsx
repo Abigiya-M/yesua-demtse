@@ -148,7 +148,7 @@ export default function DashboardPage() {
       </section>
 
       <p className="flex items-center gap-2 text-sm text-ink-soft">
-        <ShieldCheck size={18} aria-hidden="true" className="shrink-0 text-gold" />
+        <ShieldCheck size={20} aria-hidden="true" className="shrink-0 text-gold" />
         {t("insights_hidden").replace("{n}", String(data.min_group))}
       </p>
     </main>

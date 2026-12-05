@@ -25,7 +25,7 @@ export default function SiteFooter() {
           <div className="flex flex-col gap-3 md:col-span-5">
             <div className="flex items-center gap-2.5">
               <span className="flex h-8 w-8 items-center justify-center rounded-full border border-gold-light text-gold-light">
-                <Logo size={18} />
+                <Logo size={20} />
               </span>
               <span className="font-headline text-[1.4rem] font-semibold text-surface">{t("brand")}</span>
             </div>

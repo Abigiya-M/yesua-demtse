@@ -25,7 +25,7 @@ export default function EmergencyCard({ headingId = "emergency-heading" }: { hea
             >
               <span className="flex items-center gap-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-on-primary">
-                  <Phone size={18} aria-hidden="true" />
+                  <Phone size={20} aria-hidden="true" />
                 </span>
                 <span className="text-lg font-semibold text-ink">{t(n.labelKey)}</span>
               </span>

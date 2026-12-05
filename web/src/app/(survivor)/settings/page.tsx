@@ -67,7 +67,7 @@ export default function SettingsPage() {
                       : "border-outline bg-surface text-ink hover:border-primary"
                   }`}
                 >
-                  {selected && <Check size={18} aria-hidden="true" />}
+                  {selected && <Check size={20} aria-hidden="true" />}
                   {t(`retention_${hours}` as TextKey)}
                 </button>
               );
@@ -122,7 +122,7 @@ export default function SettingsPage() {
           </button>
           {deleted && (
             <p role="status" className="flex items-center gap-2 font-semibold text-[#2e5a44]">
-              <Check size={18} aria-hidden="true" />
+              <Check size={20} aria-hidden="true" />
               {t("settings_deleted")}
             </p>
           )}
@@ -145,7 +145,7 @@ export default function SettingsPage() {
           href="/"
           className="inline-flex min-h-11 items-center gap-2 self-start text-[15px] font-semibold text-primary underline-offset-4 hover:underline"
         >
-          <ArrowLeft size={18} aria-hidden="true" />
+          <ArrowLeft size={20} aria-hidden="true" />
           {t("back")}
         </Link>
       </main>

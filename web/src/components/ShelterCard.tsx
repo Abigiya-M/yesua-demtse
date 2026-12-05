@@ -61,15 +61,15 @@ export default function ShelterCard({ service }: { service: Service }) {
 
       <ul className="flex flex-col gap-2">
         <li className={row}>
-          <MapPin size={18} aria-hidden="true" className={icon} />
+          <MapPin size={20} aria-hidden="true" className={icon} />
           <span>{service.address ?? t("shelter_address_note")}</span>
         </li>
         <li className={row}>
-          <Clock size={18} aria-hidden="true" className={icon} />
+          <Clock size={20} aria-hidden="true" className={icon} />
           <span>{service.hours}</span>
         </li>
         <li className={row}>
-          <Users size={18} aria-hidden="true" className={icon} />
+          <Users size={20} aria-hidden="true" className={icon} />
           <span>{service.serves}</span>
         </li>
       </ul>
@@ -80,14 +80,14 @@ export default function ShelterCard({ service }: { service: Service }) {
           className="flex min-h-14 items-center justify-between gap-3 rounded bg-primary px-4 font-semibold text-on-primary transition-colors hover:bg-primary-hover"
         >
           <span className="flex items-center gap-2">
-            <Phone size={18} aria-hidden="true" />
+            <Phone size={20} aria-hidden="true" />
             {t("tap_to_call")}
           </span>
           <span className="text-lg tracking-wide">{service.phone}</span>
         </a>
       ) : (
         <p className="flex min-h-14 items-center gap-2 rounded border border-dashed border-outline px-4 text-ink-soft">
-          <Phone size={18} aria-hidden="true" />
+          <Phone size={20} aria-hidden="true" />
           {t("phone_pending")}
         </p>
       )}

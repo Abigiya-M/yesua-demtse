@@ -24,7 +24,6 @@
   --color-charcoal: #292421;
 
   --font-headline: var(--font-cormorant), var(--font-ethiopic), Georgia, serif;
-  --font-script: var(--font-caveat), var(--font-ethiopic), cursive;
   --font-body: var(--font-inter), var(--font-ethiopic), "Nyala", system-ui, sans-serif;
 }
 
@@ -116,35 +115,6 @@ html[lang="am"] h3 {
     animation: progress-grow linear both;
     animation-timeline: scroll(root);
   }
-}
-
-/* Soft glow that follows the cursor over a card. --mx and --my are set from lib/pointer.ts. */
-.spotlight {
-  position: relative;
-  isolation: isolate;
-}
-.spotlight::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(150, 52, 38, 0.12), transparent 70%);
-  opacity: 0;
-  transition: opacity 0.3s ease-out;
-  pointer-events: none;
-}
-.spotlight:hover::before {
-  opacity: 1;
-}
-
-/* A frame that leans toward the cursor. --rx and --ry are set from lib/pointer.ts. */
-.tilt {
-  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition:
-    transform 0.35s ease-out,
-    box-shadow 0.35s ease-out;
-  will-change: transform;
 }
 
 /* Hand-drawn line that draws itself under a word. */
@@ -321,8 +291,5 @@ html.dn-cover [data-app] {
   }
   .draw-underline path {
     stroke-dashoffset: 0; /* show the line at once */
-  }
-  .tilt {
-    transform: none;
   }
 }
