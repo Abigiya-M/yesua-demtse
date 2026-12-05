@@ -1,5 +1,15 @@
 // All backend calls go through this file (PDR section 9).
-import { mockGetCases, mockGetServices, mockReportFailure, mockSendMessage, mockShare } from "./mock";
+import {
+  mockGetCase,
+  mockGetCases,
+  mockGetHandoffStatus,
+  mockGetServices,
+  mockReportFailure,
+  mockRevoke,
+  mockSendMessage,
+  mockShare,
+  mockUpdateCase,
+} from "./mock";
 
 // Set NEXT_PUBLIC_API_BASE (for example http://localhost:8000) to use the real backend.
 // When it is empty the app uses built-in mock replies.
@@ -126,14 +136,14 @@ export async function shareWithVolunteer(sessionId: string | null, fields: Share
 
 // TODO(backend): these two endpoints are not in PDR section 9 yet. Agree the paths with the backend team.
 export async function getHandoffStatus(caseId: string): Promise<HandoffStatus> {
-  if (USE_MOCKS) return "sent";
+  if (USE_MOCKS) return mockGetHandoffStatus(caseId);
   const res = await fetch(`${API_BASE}/handoff/${encodeURIComponent(caseId)}/status`);
   if (!res.ok) throw new Error(`GET handoff status failed: ${res.status}`);
   return (await res.json()).status;
 }
 
 export async function revokeConsent(consentId: string): Promise<void> {
-  if (USE_MOCKS) return;
+  if (USE_MOCKS) return mockRevoke(consentId);
   const res = await fetch(`${API_BASE}/consent/${encodeURIComponent(consentId)}/revoke`, { method: "POST" });
   if (!res.ok) throw new Error(`POST consent revoke failed: ${res.status}`);
 }
@@ -166,6 +176,14 @@ export type Case = {
   created_at: string; // ISO time the case was created
   shared: SharedFields;
   consent: { consent_id: string; given_at: string; fields_shared: ConsentField[] };
+  activity: CaseActivity[]; // newest last
+};
+
+export type CaseAction = "accept" | "decline" | "refer";
+export type CaseActivity = {
+  at: string;
+  action: "consent_given" | "viewed" | "accepted" | "declined" | "referred";
+  note?: string;
 };
 
 export async function getCases(): Promise<Case[]> {
@@ -174,4 +192,25 @@ export async function getCases(): Promise<Case[]> {
   const res = await fetch(`${API_BASE}/cases`);
   if (!res.ok) throw new Error(`GET /cases failed: ${res.status}`);
   return (await res.json()).cases;
+}
+
+// Opening a case is itself logged by the backend (PDR NFR-06). Returns null when it no longer exists.
+export async function getCase(caseId: string): Promise<Case | null> {
+  if (USE_MOCKS) return mockGetCase(caseId);
+  const res = await fetch(`${API_BASE}/cases/${encodeURIComponent(caseId)}`);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`GET /cases/{id} failed: ${res.status}`);
+  return res.json();
+}
+
+// PATCH /cases/{id}: accept, decline or refer. The backend writes the audit log entry.
+export async function updateCase(caseId: string, action: CaseAction, note = ""): Promise<Case> {
+  if (USE_MOCKS) return mockUpdateCase(caseId, action, note);
+  const res = await fetch(`${API_BASE}/cases/${encodeURIComponent(caseId)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action, note }),
+  });
+  if (!res.ok) throw new Error(`PATCH /cases/{id} failed: ${res.status}`);
+  return res.json();
 }
