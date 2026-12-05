@@ -158,6 +158,16 @@ html[lang="am"] h3 {
   animation: draw-line 0.9s 0.75s ease-out forwards;
 }
 
+/* The hero picture eases out from a slight zoom when the page opens. */
+@keyframes settle {
+  from {
+    transform: scale(1.08);
+  }
+}
+.hero-zoom {
+  animation: settle 2.2s cubic-bezier(0.2, 0, 0, 1) both;
+}
+
 /* Slow drifting patches of colour, and a gentle pulse on the small dot. */
 @keyframes float-a {
   to {
