@@ -2,7 +2,6 @@
 
 import { Info, LogOut, ShieldCheck, UserX, type LucideIcon } from "lucide-react";
 import { useLanguage, type TextKey } from "@/i18n/LanguageProvider";
-import SectionHeading from "./SectionHeading";
 
 // Privacy promises from PDR section 14. Each one must stay true in the product.
 const CARDS: { icon: LucideIcon; title: TextKey; text: TextKey }[] = [
@@ -15,31 +14,33 @@ export default function SafetyCards() {
   const { t } = useLanguage();
 
   return (
-    <section id="safety" className="bg-surface py-16 lg:py-24">
-      <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 lg:gap-14 lg:px-10">
-        <SectionHeading eyebrow={t("safety_eyebrow")} title={t("safety_title")} />
+    <section id="safety" className="border-t border-line bg-surface-card px-4 py-16 lg:px-6">
+      <div className="mx-auto flex max-w-6xl flex-col gap-8">
+        <div className="flex flex-col gap-2">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.11em] text-primary">{t("safety_eyebrow")}</span>
+          <h2 className="font-headline text-[1.9rem] font-semibold leading-[1.16] text-ink lg:text-4xl">{t("safety_title")}</h2>
+        </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-3">
           {CARDS.map((c, i) => (
-            <div
-              key={c.title}
-              className="flex flex-col gap-4 rounded-lg border border-line bg-surface-card p-7 shadow-[0_6px_20px_-6px_rgba(48,35,31,0.08)]"
-            >
+            <div key={c.title} className="flex h-full flex-col gap-3 rounded-2xl border border-line bg-surface-low/50 p-6 shadow-sm">
               <div className="flex items-center justify-between">
-                <span aria-hidden="true" className="text-sm font-medium tracking-wide text-gold">
+                <span aria-hidden="true" className="text-xs font-medium text-gold tabular-nums">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <c.icon size={24} aria-hidden="true" className="text-primary" />
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-soft/50 text-primary">
+                  <c.icon size={18} aria-hidden="true" />
+                </span>
               </div>
-              <h3 className="font-headline text-[1.75rem] font-semibold leading-tight text-ink">{t(c.title)}</h3>
-              <p className="text-pretty text-ink-soft">{t(c.text)}</p>
+              <h3 className="font-headline text-[1.4rem] font-semibold leading-tight text-ink">{t(c.title)}</h3>
+              <p className="text-[15px] leading-relaxed text-pretty text-ink-soft">{t(c.text)}</p>
             </div>
           ))}
         </div>
 
         {/* Honest limit: the PDR says never promise perfect anonymity. */}
-        <p className="flex items-start gap-3 rounded-lg border border-line bg-surface-low p-5 text-ink">
-          <Info size={20} aria-hidden="true" className="mt-1 shrink-0 text-gold" />
+        <p className="flex items-start gap-2.5 rounded-xl border border-line bg-surface px-4 py-3 text-[15px] text-ink-soft">
+          <Info size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-gold" />
           <span>{t("safety_limit")}</span>
         </p>
       </div>
