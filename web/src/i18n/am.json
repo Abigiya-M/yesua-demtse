@@ -1,26 +1,21 @@
 {
   "_review": "DRAFT. Every line must be checked by a native Amharic speaker before the demo (PDR NFR-10). Missing keys fall back to English.",
-
   "brand": "የሷ ድምጽ",
   "brand_sub": "Yesua Demtse",
   "skip_to_content": "ወደ ዋናው ይዘት ዝለይ",
-
   "quick_exit": "በፍጥነት ውጪ",
   "quick_exit_label": "በፍጥነት ውጪ፦ ይህን ገጽ አሁኑኑ ዝጊ",
   "emergency_label": "አሁን አደጋ ላይ ነሽ? ደውዪ",
   "emergency_police": "ፖሊስ",
   "emergency_ewla": "EWLA",
-
   "nav_help": "እንዴት እንረዳለን",
   "nav_safety": "ደህንነትሽ",
   "nav_how": "እንዴት ይሠራል",
   "nav_label": "ዋና",
   "language_label": "ቋንቋ",
-
   "get_help_now": "አሁን እርዳታ አግኚ",
   "talk_to_us": "አነጋግሪን",
   "open": "ክፈቺ",
-
   "hero_eyebrow": "ደህንነት · ምስጢራዊነት · በቋንቋሽ",
   "hero_title_before": "የሷ ድምጽ ",
   "hero_title_em": "መሰማት",
@@ -28,7 +23,6 @@
   "hero_subtitle": "በኢትዮጵያ ማንኛውም ዓይነት ጥቃት ለደረሰባቸው ሴቶች ደህንነቱ የተጠበቀ አጋር። መብትሽን እወቂ፣ መጠለያ ፈልጊ፣ ከሕግ በጎ ፈቃደኛ ጋር ተነጋገሪ። ስምሽን መናገር አያስፈልግሽም።",
   "hero_note": "የደረሰብሽ ነገር ያንቺ ጥፋት አይደለም። እያንዳንዱን እርምጃ የምትወስኚው አንቺ ነሽ።",
   "hero_image_alt": "ብርቱካናማ ሻሽ ያሰረች ሴት ሥዕል",
-
   "help_eyebrow": "እንዴት ልንረዳሽ እንችላለን",
   "help_title": "ለቀጣይ እርምጃሽ የሚያስፈልግሽ ድጋፍ በአንድ ቦታ።",
   "help_1_title": "አሁን እርዳታ አግኚ",
@@ -41,12 +35,10 @@
   "help_4_text": "ምን እንደሚጋራ በትክክል ታያለሽ። አንቺ እሺ እስክትዪ ድረስ ምንም አይላክም።",
   "help_5_title": "ስለ ሌላ ሰው እጨነቃለሁ",
   "help_5_text": "ጓደኛሽ፣ ዘመድሽ ወይም አንድ ልጅ አደጋ ላይ ሊሆን ይችላል ብለሽ ካሰብሽ ምን ማድረግ እንደምትችዪ።",
-
   "purpose_eyebrow": "ብቻሽን አይደለሽም",
   "purpose_title": "እያንዳንዷ ሴት የምትናገርበት፣ የምትሰማበትና ደህንነት የሚሰማት ቦታ።",
   "purpose_text": "ብዙ ሴቶች የት መሄድ እንዳለባቸው ወይም ማንን ማመን እንዳለባቸው ባለማወቅ ዝም ይላሉ። የሷ ድምጽ ከመጀመሪያ መልእክትሽ ጀምሮ እስከ ደህንነት፣ ፍትሕና ማገገም ድረስ በራስሽ ፍጥነት አብሮሽ ይጓዛል።",
   "purpose_image_alt": "እጅ ለእጅ ተያይዘው ክብ የሠሩ ሴቶች ሥዕል",
-
   "safety_eyebrow": "ደህንነትሽ",
   "safety_title": "ምስጢርሽን ለመጠበቅ የተሠራ።",
   "safety_1_title": "ስም አያስፈልግም",
@@ -56,7 +48,6 @@
   "safety_3_title": "በአንድ ንክኪ ውጪ",
   "safety_3_text": "«በፍጥነት ውጪ» ይህን ገጽ ወዲያውኑ ይዘጋል። ውይይትሽ ከ24 ሰዓት በኋላ፣ ወይም ከፈለግሽ ከዚያ በፊት ይጠፋል።",
   "safety_limit": "የትኛውም መተግበሪያ ሙሉ በሙሉ ስውር አይደለም። ስልክሽን ሌላ ሰው ሊያይ የሚችል ከሆነ «በፍጥነት ውጪ»ን ተጠቀሚ፤ የአሳሽሽን ታሪክም አጥፊ።",
-
   "how_eyebrow": "እንዴት ይሠራል",
   "how_title": "ቀጣይ እርምጃሽ ከዚህ ይጀምራል።",
   "how_1_label": "ንገሪን",
@@ -68,16 +59,32 @@
   "how_3_label": "ተገናኚ",
   "how_3_title": "የታመነ ድጋፍ አግኚ",
   "how_3_text": "ዝግጁ ስትሆኚ መጠለያ ፈልጊ ወይም ከሕግ በጎ ፈቃደኛ ጋር ተነጋገሪ።",
-
   "cta_title_before": "ድምጽሽ ዋጋ አለው። ደህንነትሽም ",
   "cta_title_em": "ዋጋ አለው",
   "cta_title_after": "።",
   "cta_text": "ዝግጁ በሆንሽ ጊዜ ሁሉ እዚህ ነን። ቀንም ሌሊትም።",
-
   "footer_about": "በኢትዮጵያ ጾታን መሠረት ያደረገ ጥቃት ለደረሰባቸው ደህንነቱ የተጠበቀ ባለብዙ ቋንቋ አጋር።",
   "footer_tools": "አገልግሎቶች",
   "footer_trust": "እምነትና ደህንነት",
   "footer_settings": "ቅንብሮችና ምስጢራዊነት",
   "footer_disclaimer": "ይህ መረጃ ነው፤ የሕግ ምክር አይደለም።",
-  "footer_demo": "ይህ የማሳያ ሞዴል ነው። የአገልግሎት መረጃዎች ገና በመረጋገጥ ላይ ናቸው።"
+  "footer_demo": "ይህ የማሳያ ሞዴል ነው። የአገልግሎት መረጃዎች ገና በመረጋገጥ ላይ ናቸው።",
+  "back": "ተመለሺ",
+  "help_page_title": "አሁን እርዳታ አግኚ",
+  "help_page_subtitle": "ብቻሽን አይደለሽም። ድጋፍ አለ።",
+  "emergency_title": "አሁን አደጋ ላይ ከሆንሽ ደውዪ",
+  "check_label": "የደህንነት ጥያቄዎች",
+  "check_of": "ከ",
+  "check_q1": "አሁን ደህና ነሽ?",
+  "check_q2": "የጎዳሽ ሰው በአቅራቢያሽ አለ?",
+  "check_q3": "ዛሬ ማታ ደህንነቱ የተጠበቀ ቦታ ያስፈልግሻል?",
+  "check_yes": "አዎ",
+  "check_no": "አይ",
+  "check_unsure": "እርግጠኛ አይደለሁም",
+  "check_done_title": "ስለነገርሽን እናመሰግናለን።",
+  "check_done_urgent": "ደህንነትሽ ይቀድማል። ደህንነት ካልተሰማሽ ከእነዚህ ቁጥሮች በአንዱ አሁኑኑ ደውዪ፤ ወይም ከታች ደህንነቱ የተጠበቀ ቦታ ፈልጊ።",
+  "check_done_calm": "ዝግጁ ስትሆኚ ከታች መጠለያ መፈለግ ወይም ከእኛ ጋር መነጋገር ትችያለሽ።",
+  "check_again": "እንደገና ጀምሪ",
+  "check_privacy": "መልሶችሽ አይቀመጡም።",
+  "find_shelter": "መጠለያ ፈልጊ"
 }
