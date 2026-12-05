@@ -1,0 +1,12 @@
+{
+  "id": "VERIFY_LAW_ID_2",
+  "kind": "law",
+  "title": "[VERIFY] Placeholder — domestic violence provision title",
+  "text_en": "[VERIFY] Placeholder article text about domestic violence. Replace with a verified citation and wording. Do not use until reviewed.",
+  "text_am": "[VERIFY] ስለ የቤት ውስጥ ጥቃት የሕግ ጽሑፍ ቦታ ያዥ። እስከሚረጋገጥ ድረስ አይጠቀሙ።",
+  "source": "[VERIFY] Source name / gazette — pending legal review",
+  "version_date": "1970-01-01",
+  "last_verified": "1970-01-01",
+  "verified_by": "[VERIFY] pending",
+  "case_types": ["domestic_violence"]
+}

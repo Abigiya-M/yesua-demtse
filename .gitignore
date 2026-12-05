@@ -1,0 +1,35 @@
+# Python / backend
+backend/__pycache__/
+backend/**/__pycache__/
+backend/*.py[cod]
+backend/.venv/
+backend/.venv_ai/
+backend/.venv_run/
+backend/.venv_run
+backend/.pytest_cache/
+backend/.mypy_cache/
+backend/.ruff_cache/
+backend/.coverage
+backend/htmlcov/
+backend/.env
+backend/data/.faiss/
+backend/data/*.index
+backend/*.faiss
+
+# Root / misc
+.venv/
+.venv_ai/
+venv/
+__pycache__/
+.pytest_cache/
+.env
+.DS_Store
+.idea/
+.vscode/
+
+# Node / frontend
+web/node_modules/
+web/.next/
+web/out/
+web/.env*
+!web/.env.example

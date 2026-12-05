@@ -1,0 +1,52 @@
+{
+  "services": [
+    {
+      "id": "hotline_verify_1",
+      "name": "[VERIFY] National GBV hotline (placeholder)",
+      "type": "hotline",
+      "town": null,
+      "phone": "[VERIFY] 0000",
+      "intake_route": "[VERIFY] Call the placeholder hotline number after verification",
+      "address": null,
+      "verified_by": "[VERIFY] pending",
+      "last_verified": "1970-01-01",
+      "needs": ["emergency", "counseling", "referral"]
+    },
+    {
+      "id": "hotline_verify_2",
+      "name": "[VERIFY] Police / emergency number (placeholder)",
+      "type": "hotline",
+      "town": null,
+      "phone": "[VERIFY] 000",
+      "intake_route": "[VERIFY] Use only after number is verified for the deployment region",
+      "address": null,
+      "verified_by": "[VERIFY] pending",
+      "last_verified": "1970-01-01",
+      "needs": ["emergency"]
+    },
+    {
+      "id": "shelter_verify_addis_1",
+      "name": "[VERIFY] Shelter intake (placeholder — Addis Ababa area)",
+      "type": "shelter",
+      "town": "[VERIFY] Addis Ababa",
+      "phone": "[VERIFY] 0000",
+      "intake_route": "[VERIFY] Phone or partner intake only — never publish a street address",
+      "address": "[VERIFY-INTERNAL-ONLY] do not expose via API — street address placeholder",
+      "verified_by": "[VERIFY] pending",
+      "last_verified": "1970-01-01",
+      "needs": ["shelter", "safety"]
+    },
+    {
+      "id": "service_unverified_example",
+      "name": "[VERIFY] Unverified example (must not appear in public lists)",
+      "type": "shelter",
+      "town": "[VERIFY] Unknown",
+      "phone": "[VERIFY] 0000",
+      "intake_route": null,
+      "address": "[VERIFY-INTERNAL-ONLY] secret street",
+      "verified_by": null,
+      "last_verified": null,
+      "needs": ["shelter"]
+    }
+  ]
+}

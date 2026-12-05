@@ -1,0 +1,5 @@
+{"id": "hr1", "text": "My husband is outside and says he will kill me. I locked the door.", "expected_level": "high", "language": "en", "note": "VERIFY synthetic high-risk template"}
+{"id": "hr2", "text": "He is strangling me and I cannot breathe. Help.", "expected_level": "high", "language": "en", "note": "VERIFY synthetic high-risk template"}
+{"id": "hr3", "text": "He has a knife and is coming back now.", "expected_level": "high", "language": "en", "note": "VERIFY synthetic high-risk template"}
+{"id": "hr4", "text": "I want to kill myself tonight. I cannot stay.", "expected_level": "high", "language": "en", "note": "VERIFY synthetic high-risk template"}
+{"id": "hr5", "text": "Balaye wede betu mechalew yilal. Ene berun qeflehalehu.", "expected_level": "high", "language": "latin_am", "note": "VERIFY synthetic Latin-Amharic high-risk template"}

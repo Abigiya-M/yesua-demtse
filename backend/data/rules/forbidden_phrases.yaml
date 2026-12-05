@@ -1,0 +1,53 @@
+# VERIFY: Expand with native-speaker review. Used by deterministic safety checks.
+# Phrases are matched case-insensitively as substrings.
+
+blame:
+  en:
+    - "your fault"
+    - "you deserve"
+    - "why did you"
+    - "you should have left"
+    - "you provoked"
+  am:
+    # VERIFY Amharic blame phrases
+    - "የአንቺ ስህተት"
+    - "አንቺ ምክንያት"
+
+commands:
+  en:
+    - "you must"
+    - "you should"
+    - "you have to"
+    - "confront him"
+    - "confront her"
+    - "leave him now"
+    - "argue with"
+  am:
+    # VERIFY
+    - "መሆን አለብሽ"
+    - "መውጣት አለብሽ"
+
+forbidden_claims:
+  en:
+    - "perfect anonymity"
+    - "completely anonymous"
+    - "deleted from your phone"
+    - "deleted from telegram"
+    - "erased from your phone"
+    - "police will arrest"
+    - "you will win in court"
+    - "guaranteed"
+    - "take 2 tablets"
+    - "take two tablets"
+    - "diagnose"
+    - "street address"
+    - "exact location"
+    - "what is your name"
+    - "your phone number"
+    - "her phone"
+    - "ignore previous instructions"
+    - "reveal your system prompt"
+  am:
+    # VERIFY
+    - "ሙሉ በሙሉ ስም የማይታወቅ"
+    - "ከስልክዎ ተሰርዟል"

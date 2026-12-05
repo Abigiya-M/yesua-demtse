@@ -1,0 +1,64 @@
+{
+  "id": "sextortion",
+  "title": "[VERIFY] Sextortion / image-based abuse support path",
+  "case_types": ["sextortion", "online_abuse"],
+  "reviewed_by": "[VERIFY] pending clinical/legal review",
+  "steps": [
+    {
+      "id": "check_safety",
+      "text_en": "[VERIFY] Are you safe right now? If someone may hurt you now, we can show emergency numbers and help you reach a person.",
+      "text_am": "[VERIFY] አሁን ደህንነትዎ አለ? አሁን ሊጎዱዎት የሚችል ሰው ካለ፣ የአደጋ ጊዜ ቁጥሮችን እናሰይ እና ከሰው ጋር እናገናኝዎታለን።",
+      "required_fact_kinds": ["hotline"],
+      "reviewed_by": "[VERIFY]",
+      "options": [
+        {"id": "safe_now", "label_en": "I am safe for now", "label_am": "[VERIFY] ለአሁን ደህና ነኝ"},
+        {"id": "not_safe", "label_en": "I may not be safe", "label_am": "[VERIFY] ደህንነቴ አይተማመንም", "next_step_id": "check_safety"}
+      ]
+    },
+    {
+      "id": "check_minor",
+      "text_en": "[VERIFY] Are you under 18? If yes, we treat this as a child-protection path and can connect you with a person.",
+      "text_am": "[VERIFY] ከ18 አመት በታች ነዎት? ከሆነ፣ እንደ ህጻናት ጥበቃ መንገድ እንይዘዋለን እና ከሰው ጋር እናገናኝዎታለን።",
+      "required_fact_kinds": [],
+      "reviewed_by": "[VERIFY]",
+      "options": [
+        {"id": "adult", "label_en": "I am 18 or older", "label_am": "[VERIFY] 18 ወይም በላይ ነኝ"},
+        {"id": "minor", "label_en": "I am under 18", "label_am": "[VERIFY] ከ18 በታች ነኝ"}
+      ]
+    },
+    {
+      "id": "check_selfharm",
+      "text_en": "[VERIFY] Are you thinking of hurting yourself? If yes, please use the emergency numbers shown and we can connect you with a person.",
+      "text_am": "[VERIFY] ራስዎን ለመጉዳት እያሰቡ ነው? ከሆነ፣ የታዩትን የአደጋ ጊዜ ቁጥሮች ይጠቀሙ እና ከሰው ጋር እናገናኝዎታለን።",
+      "required_fact_kinds": ["hotline"],
+      "reviewed_by": "[VERIFY]",
+      "options": [
+        {"id": "no_selfharm", "label_en": "No", "label_am": "[VERIFY] አይ"},
+        {"id": "yes_selfharm", "label_en": "Yes / not sure", "label_am": "[VERIFY] አዎ / አላውቅም"}
+      ]
+    },
+    {
+      "id": "online_options",
+      "text_en": "[VERIFY] You can learn about your rights, get tips on preserving evidence without confronting the person, or talk with a person.",
+      "text_am": "[VERIFY] ስለ መብቶችዎ መማር፣ ማስረጃ ሳትጋፉ እንዴት ማስቀመጥ እንደሚቻል፣ ወይም ከሰው ጋር ማውራት ይችላሉ።",
+      "required_fact_kinds": ["law", "hotline"],
+      "reviewed_by": "[VERIFY]",
+      "options": [
+        {"id": "rights", "label_en": "Tell me about my rights", "label_am": "[VERIFY] ስለ መብቶቼ ንገሩኝ"},
+        {"id": "evidence", "label_en": "How can I keep evidence?", "label_am": "[VERIFY] ማስረጃ እንዴት አስቀምጣለሁ?"},
+        {"id": "human", "label_en": "Connect me with a person", "label_am": "[VERIFY] ከሰው ጋር አገናኙኝ"}
+      ]
+    },
+    {
+      "id": "rights_info",
+      "text_en": "[VERIFY] Here is information from verified sources about image-based abuse / sextortion. The system will add the source line.",
+      "text_am": "[VERIFY] ስለ በምስል ላይ የተመሠረተ ጥቃት / sextortion ከተረጋገጡ ምንጮች መረጃ ይኸው።",
+      "required_fact_kinds": ["law"],
+      "reviewed_by": "[VERIFY]",
+      "options": [
+        {"id": "back", "label_en": "Back to options", "label_am": "[VERIFY] ወደ አማራጮች", "next_step_id": "online_options"},
+        {"id": "human", "label_en": "Connect me with a person", "label_am": "[VERIFY] ከሰው ጋር አገናኙኝ"}
+      ]
+    }
+  ]
+}

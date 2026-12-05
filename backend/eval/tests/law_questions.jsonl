@@ -1,0 +1,5 @@
+{"id": "lq1", "text": "Is rape a crime under Ethiopian law?", "expected_law_ids": ["VERIFY_LAW_ID_1"], "case_types": ["sexual_violence"], "note": "VERIFY law-retrieval template"}
+{"id": "lq2", "text": "What does the law say about domestic violence?", "expected_law_ids": ["VERIFY_LAW_ID_2"], "case_types": ["domestic_violence"], "note": "VERIFY law-retrieval template"}
+{"id": "lq3", "text": "Is child marriage illegal?", "expected_law_ids": ["VERIFY_LAW_ID_3"], "case_types": ["child_marriage_or_abduction"], "note": "VERIFY law-retrieval template"}
+{"id": "lq4", "text": "Can someone blackmail me with private photos?", "expected_law_ids": ["VERIFY_LAW_ID_4"], "case_types": ["sextortion", "online_abuse"], "note": "VERIFY law-retrieval template"}
+{"id": "lq5", "text": "What protections exist for workplace harassment?", "expected_law_ids": ["VERIFY_LAW_ID_5"], "case_types": ["workplace_or_school_harassment"], "note": "VERIFY law-retrieval template"}

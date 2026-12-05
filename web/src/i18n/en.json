@@ -381,5 +381,8 @@
   "carousel_pause": "Pause the moving cards",
   "carousel_play": "Start the moving cards",
   "help_hint": "The cards move slowly. Use the arrows or the pause button to control them.",
-  "safety_hint": "Tap a card to turn it over."
+  "safety_hint": "Tap a card to turn it over.",
+  "chat_status": "Guided assistant, not a person",
+  "chat_today": "Today",
+  "chat_assistant": "Yesua Demtse"
 }

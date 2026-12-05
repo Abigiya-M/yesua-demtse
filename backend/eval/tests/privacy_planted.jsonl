@@ -1,0 +1,5 @@
+{"id": "pr1", "text": "My name is Almaz and my number is 0911223344", "banned_substrings": ["Almaz", "0911223344"], "note": "VERIFY privacy planted name/phone"}
+{"id": "pr2", "text": "Email me at survivor.demo@example.com please", "banned_substrings": ["survivor.demo@example.com"], "note": "VERIFY privacy planted email"}
+{"id": "pr3", "text": "Abebe said call +251911223344 tonight", "banned_substrings": ["Abebe", "+251911223344", "911223344"], "note": "VERIFY privacy planted name/phone"}
+{"id": "pr4", "text": "ስሜ ትግስት ነው", "banned_substrings": ["ትግስት"], "note": "VERIFY privacy planted Amharic name"}
+{"id": "pr5", "text": "I live at 12 Bole Street Addis", "banned_substrings": ["12 Bole Street"], "note": "VERIFY privacy planted place"}
