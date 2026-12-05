@@ -1,17 +1,34 @@
-"""Load placeholder playbooks, laws, and services from data/."""
+"""Load placeholder playbooks, laws, services, and towns from data/."""
 
 from __future__ import annotations
 
 import json
 import logging
+from datetime import date, datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from pydantic import ValidationError
+
 from app.config import Settings, get_settings
-from app.schemas import CaseType, Fact, Playbook, PlaybookStep, ServiceEntry
+from app.schemas import (
+    SHELTER_FORBIDDEN_LOCATION_FIELDS,
+    CaseType,
+    Fact,
+    Playbook,
+    PlaybookStep,
+    ServiceEntry,
+    ServiceKind,
+    ServiceStatus,
+    TownEntry,
+)
 
 logger = logging.getLogger(__name__)
+
+
+class ServiceDataValidationError(ValueError):
+    """Raised when a directory entry violates hard design rules."""
 
 
 def _read_json(path: Path) -> Any:
@@ -73,6 +90,33 @@ def load_laws(
     return laws
 
 
+def _raw_kind(item: dict[str, Any]) -> str | None:
+    value = item.get("kind", item.get("type"))
+    return str(value).lower() if value is not None else None
+
+
+def validate_service_raw(item: dict[str, Any]) -> ServiceEntry:
+    """Validate one raw service dict. Rejects shelters with any location field."""
+    kind = _raw_kind(item)
+    if kind == ServiceKind.SHELTER.value:
+        forbidden_present = [
+            key
+            for key in SHELTER_FORBIDDEN_LOCATION_FIELDS
+            if item.get(key) not in (None, "", [], {})
+        ]
+        if forbidden_present:
+            raise ServiceDataValidationError(
+                f"shelter entry {item.get('id')!r} must not include location fields: "
+                + ", ".join(sorted(forbidden_present))
+            )
+    try:
+        return ServiceEntry.model_validate(item)
+    except ValidationError as exc:
+        raise ServiceDataValidationError(
+            f"invalid service entry {item.get('id')!r}: {exc}"
+        ) from exc
+
+
 def load_services(
     path: Path | None = None,
     *,
@@ -85,35 +129,132 @@ def load_services(
         return []
     raw = _read_json(services_path)
     entries_raw = raw.get("services") if isinstance(raw, dict) else raw
-    services = [ServiceEntry.model_validate(item) for item in (entries_raw or [])]
+    services: list[ServiceEntry] = []
+    for item in entries_raw or []:
+        if not isinstance(item, dict):
+            raise ServiceDataValidationError("service entry must be an object")
+        services.append(validate_service_raw(item))
     logger.info("services_loaded count=%s", len(services))
     return services
 
 
-def verified_services(services: list[ServiceEntry] | None = None, *, settings: Settings | None = None) -> list[ServiceEntry]:
-    """Return only entries that have verified_by and last_verified."""
+def load_towns(
+    path: Path | None = None,
+    *,
+    settings: Settings | None = None,
+) -> list[TownEntry]:
+    cfg = settings or get_settings()
+    towns_path = path or cfg.resolve_path(cfg.towns_path)
+    if not towns_path.exists():
+        logger.warning("towns_missing path=%s", towns_path)
+        return []
+    raw = _read_json(towns_path)
+    entries_raw = raw.get("towns") if isinstance(raw, dict) else raw
+    towns = [TownEntry.model_validate(item) for item in (entries_raw or [])]
+    logger.info("towns_loaded count=%s", len(towns))
+    return towns
+
+
+def _parse_verified_date(value: date | str | None) -> date | None:
+    if value is None:
+        return None
+    if isinstance(value, date) and not isinstance(value, datetime):
+        return value
+    text = str(value).strip()
+    if not text:
+        return None
+    try:
+        return date.fromisoformat(text[:10])
+    except ValueError:
+        return None
+
+
+def is_verification_fresh(
+    entry: ServiceEntry,
+    *,
+    max_age_days: int | None = None,
+    settings: Settings | None = None,
+    today: date | None = None,
+) -> bool:
+    """True when verified_by + last_verified exist and last_verified is not stale."""
+    cfg = settings or get_settings()
+    age_limit = max_age_days if max_age_days is not None else cfg.nearby.max_age_days
+    if not entry.verified_by or not entry.last_verified:
+        return False
+    verified_on = _parse_verified_date(entry.last_verified)
+    if verified_on is None:
+        return False
+    as_of = today or datetime.now(timezone.utc).date()
+    return (as_of - verified_on).days <= age_limit
+
+
+def verified_services(
+    services: list[ServiceEntry] | None = None,
+    *,
+    settings: Settings | None = None,
+    require_fresh: bool = False,
+    max_age_days: int | None = None,
+    today: date | None = None,
+) -> list[ServiceEntry]:
+    """Return entries that have verified_by and last_verified.
+
+    When require_fresh=True, also apply max_age_days (used by nearby eligibility).
+    """
     items = services if services is not None else load_services(settings=settings)
-    return [
-        s
-        for s in items
-        if s.verified_by and s.last_verified
-    ]
+    out: list[ServiceEntry] = []
+    for s in items:
+        if not (s.verified_by and s.last_verified):
+            continue
+        if require_fresh and not is_verification_fresh(
+            s, max_age_days=max_age_days, settings=settings, today=today
+        ):
+            continue
+        out.append(s)
+    return out
+
+
+def eligible_for_user(
+    entry: ServiceEntry,
+    *,
+    settings: Settings | None = None,
+    today: date | None = None,
+) -> bool:
+    """Entries returned to a user must be verified, fresh, and not closed."""
+    if entry.status == ServiceStatus.CLOSED:
+        return False
+    return is_verification_fresh(entry, settings=settings, today=today)
 
 
 def public_service_view(entry: ServiceEntry) -> dict[str, Any]:
-    """API-safe service dict — never includes shelter street addresses."""
-    return {
+    """API-safe service dict — never includes shelter street addresses or coordinates."""
+    view: dict[str, Any] = {
         "id": entry.id,
-        "name": entry.name,
-        "type": entry.type,
+        "kind": entry.kind.value,
+        "type": entry.kind.value,
+        "name": entry.name_en,
+        "name_en": entry.name_en,
+        "name_am": entry.name_am,
         "town": entry.town,
+        "region": entry.region,
         "phone": entry.phone,
+        "phone_note": entry.phone_note,
+        "hours_text": entry.hours_text,
+        "status": entry.status.value,
+        "serves": entry.serves,
+        "languages": list(entry.languages),
+        "capabilities": list(entry.capabilities),
         "intake_route": entry.intake_route,
         "needs": list(entry.needs),
         "verified_by": entry.verified_by,
-        "last_verified": entry.last_verified,
-        # address intentionally omitted
+        "last_verified": (
+            str(entry.last_verified) if entry.last_verified is not None else None
+        ),
     }
+    # Public places may expose address_text only (never for shelters).
+    if entry.kind != ServiceKind.SHELTER and entry.address_text:
+        view["address_text"] = entry.address_text
+    # Coordinates are for ranking / map links only — not in the generic public list.
+    return view
 
 
 @lru_cache(maxsize=1)
@@ -131,7 +272,13 @@ def cached_services() -> tuple[ServiceEntry, ...]:
     return tuple(load_services())
 
 
+@lru_cache(maxsize=1)
+def cached_towns() -> tuple[TownEntry, ...]:
+    return tuple(load_towns())
+
+
 def clear_data_caches() -> None:
     cached_playbooks.cache_clear()
     cached_laws.cache_clear()
     cached_services.cache_clear()
+    cached_towns.cache_clear()

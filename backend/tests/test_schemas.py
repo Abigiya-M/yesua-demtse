@@ -10,6 +10,8 @@ from app.schemas import (
     DangerLevel,
     LanguageCode,
     SafetyLLMOutput,
+    ServiceEntry,
+    ServiceKind,
     TriageLLMOutput,
 )
 
@@ -56,3 +58,34 @@ def test_case_type_values_match_spec():
         "not_gbv_or_unclear",
     }
     assert {c.value for c in CaseType} == expected
+
+
+def test_service_entry_rejects_shelter_coordinates():
+    with pytest.raises(ValidationError):
+        ServiceEntry.model_validate(
+            {
+                "id": "s1",
+                "kind": "shelter",
+                "name_en": "[VERIFY] x",
+                "name_am": "[VERIFY] x",
+                "latitude": 9.0,
+                "longitude": 38.7,
+                "intake_route": "[VERIFY] phone",
+            }
+        )
+
+
+def test_service_entry_legacy_type_alias():
+    entry = ServiceEntry.model_validate(
+        {
+            "id": "h1",
+            "type": "hotline",
+            "name": "[VERIFY] Hotline",
+            "phone": "[VERIFY] 0000",
+            "verified_by": "[VERIFY] x",
+            "last_verified": "2026-01-01",
+        }
+    )
+    assert entry.kind == ServiceKind.HOTLINE
+    assert entry.name_en.startswith("[VERIFY]")
+    assert entry.type == "hotline"

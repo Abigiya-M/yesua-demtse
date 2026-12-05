@@ -6,7 +6,7 @@ from datetime import date, datetime
 from enum import Enum
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class DangerLevel(str, Enum):
@@ -169,11 +169,40 @@ class MessageRequest(BaseModel):
     text: str = Field(min_length=1)
     channel: Literal["web", "api", "telegram", "other"] = "api"
     language_setting: Literal["am", "en"] = "en"
+    # Web client sends `language`; keep language_setting for pipeline/Telegram.
+    language: Literal["am", "en"] | None = None
     option: str | None = None
     region: str | None = None
+    # Settings preference only — never logged as message content.
+    delete_after_hours: int | None = None
+
+    @model_validator(mode="after")
+    def _sync_language(self) -> "MessageRequest":
+        if self.language in {"am", "en"}:
+            self.language_setting = self.language
+        return self
+
+
+class WebSource(BaseModel):
+    title: str
+    article: str | None = None
+    date: str | None = None
+
+
+class WebMessageResponse(BaseModel):
+    """Shape expected by web/src/api/client.ts POST /message."""
+
+    session_id: str
+    reply: str
+    level: DangerLevel
+    escalate: bool
+    sources: list[WebSource] = Field(default_factory=list)
+    options: list[str] = Field(default_factory=list)
 
 
 class MessageResponse(ReplyPayload):
+    """Full pipeline payload (API / Telegram). Web uses WebMessageResponse."""
+
     pass
 
 
@@ -188,18 +217,157 @@ class ShelterQuery(BaseModel):
     need: str | None = None
 
 
+class ServiceKind(str, Enum):
+    HOSPITAL = "hospital"
+    HEALTH_CENTER = "health_center"
+    ONE_STOP_CENTER = "one_stop_center"
+    POLICE_STATION = "police_station"
+    GENDER_DESK = "gender_desk"
+    LEGAL_AID = "legal_aid"
+    SHELTER = "shelter"
+    HOTLINE = "hotline"
+
+
+class ServiceStatus(str, Enum):
+    OPEN = "open"
+    FULL = "full"
+    CLOSED = "closed"
+    UNKNOWN = "unknown"
+
+
+# Shelters must never carry location-identifying fields (HARD RULE).
+SHELTER_FORBIDDEN_LOCATION_FIELDS = frozenset(
+    {
+        "latitude",
+        "longitude",
+        "address_text",
+        "address",
+        "distance",
+        "landmark",
+        "neighborhood",
+        "neighborhood_description",
+    }
+)
+
+PUBLIC_PLACE_KINDS = frozenset(
+    {
+        ServiceKind.HOSPITAL,
+        ServiceKind.HEALTH_CENTER,
+        ServiceKind.ONE_STOP_CENTER,
+        ServiceKind.POLICE_STATION,
+        ServiceKind.GENDER_DESK,
+        ServiceKind.LEGAL_AID,
+    }
+)
+
+
 class ServiceEntry(BaseModel):
+    """Verified directory entry for hotlines, public places, and shelters.
+
+    Shelters must not include coordinates, street address, landmark, or distance.
+    Public places may include address_text + coordinates for distance ranking.
+    """
+
     id: str
-    name: str
-    type: str
+    kind: ServiceKind
+    name_am: str
+    name_en: str
     town: str | None = None
+    # Stable town key for web filters / nearby town picker (e.g. addis_ababa).
+    town_id: str | None = None
+    region: str | None = None
     phone: str | None = None
-    intake_route: str | None = None
-    # Street addresses for shelters must never be exposed via API.
-    address: str | None = None
+    phone_note: str | None = None
+    hours_text: str | None = None
+    status: ServiceStatus = ServiceStatus.UNKNOWN
+    serves: str | None = None
+    languages: list[str] = Field(default_factory=list)
+    capabilities: list[str] = Field(default_factory=list)
     verified_by: str | None = None
     last_verified: date | str | None = None
+    # Public places only
+    address_text: str | None = None
+    latitude: float | None = None
+    longitude: float | None = None
+    # Shelters / hotlines intake
+    intake_route: str | None = None
+    # Legacy need tags (kept for existing find_services filters)
     needs: list[str] = Field(default_factory=list)
+
+    @field_validator("last_verified", mode="before")
+    @classmethod
+    def _coerce_last_verified(cls, v: Any) -> Any:
+        if v is None or v == "":
+            return None
+        return v
+
+    @model_validator(mode="before")
+    @classmethod
+    def _normalize_legacy_fields(cls, data: Any) -> Any:
+        if not isinstance(data, dict):
+            return data
+        raw = dict(data)
+        # Accept legacy "type" / "name" / "address" keys from older payloads.
+        if "kind" not in raw and "type" in raw:
+            raw["kind"] = raw["type"]
+        name = raw.get("name")
+        if name and not raw.get("name_en"):
+            raw["name_en"] = name
+        if name and not raw.get("name_am"):
+            raw["name_am"] = name
+        if raw.get("address") and not raw.get("address_text"):
+            raw["address_text"] = raw["address"]
+        return raw
+
+    @model_validator(mode="after")
+    def _enforce_shelter_and_public_rules(self) -> "ServiceEntry":
+        if self.kind == ServiceKind.SHELTER:
+            present = []
+            if self.latitude is not None:
+                present.append("latitude")
+            if self.longitude is not None:
+                present.append("longitude")
+            if self.address_text:
+                present.append("address_text")
+            if present:
+                raise ValueError(
+                    "shelter entries must not include location fields: "
+                    + ", ".join(present)
+                )
+        return self
+
+    @property
+    def type(self) -> str:
+        """Backward-compatible alias for kind."""
+        return self.kind.value
+
+    @property
+    def name(self) -> str:
+        """Default display name (English). Prefer language-aware callers."""
+        return self.name_en
+
+    @property
+    def address(self) -> str | None:
+        """Legacy alias — never use for shelters (always None by validation)."""
+        if self.kind == ServiceKind.SHELTER:
+            return None
+        return self.address_text
+
+    def has_coordinates(self) -> bool:
+        return self.latitude is not None and self.longitude is not None
+
+
+class TownEntry(BaseModel):
+    """Public town / sub-city centroid for the area picker (VERIFY placeholders)."""
+
+    id: str
+    name_am: str
+    name_en: str
+    region: str | None = None
+    # Public representative coarse centroid only — never a private address.
+    latitude: float
+    longitude: float
+    parent_id: str | None = None
 
 
 class AnonymousEvent(BaseModel):

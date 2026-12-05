@@ -186,9 +186,13 @@ def test_shelters_endpoint_no_address(settings, monkeypatch):
     assert res.status_code == 200
     body = res.json()
     assert body["count"] >= 1
-    for item in body["items"]:
-        assert "address" not in item
-        assert item.get("phone") or item.get("intake_route")
+    assert "results" in body
+    for item in body["results"]:
+        # Web Service shape: shelters must have null address
+        if item.get("type") == "shelter":
+            assert item.get("address") is None
+        assert item.get("phone") or item.get("hours") is not None
+        assert "entry_id" in item
 
 
 def test_message_endpoint_assigns_session(settings, monkeypatch):

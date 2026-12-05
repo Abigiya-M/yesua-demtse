@@ -1,0 +1,40 @@
+{
+  "towns": [
+    {
+      "id": "addis_ababa",
+      "name_en": "[VERIFY] Addis Ababa",
+      "name_am": "[VERIFY] አዲስ አበባ",
+      "region": "[VERIFY] Addis Ababa",
+      "latitude": 9.03,
+      "longitude": 38.74,
+      "parent_id": null
+    },
+    {
+      "id": "addis_bole",
+      "name_en": "[VERIFY] Bole (Addis Ababa sub-city)",
+      "name_am": "[VERIFY] ቦሌ (አዲስ አበባ ክፍለ ከተማ)",
+      "region": "[VERIFY] Addis Ababa",
+      "latitude": 8.99,
+      "longitude": 38.79,
+      "parent_id": "addis_ababa"
+    },
+    {
+      "id": "addis_kirkos",
+      "name_en": "[VERIFY] Kirkos (Addis Ababa sub-city)",
+      "name_am": "[VERIFY] ቂርቆስ (አዲስ አበባ ክፍለ ከተማ)",
+      "region": "[VERIFY] Addis Ababa",
+      "latitude": 9.01,
+      "longitude": 38.76,
+      "parent_id": "addis_ababa"
+    },
+    {
+      "id": "adama",
+      "name_en": "[VERIFY] Adama",
+      "name_am": "[VERIFY] አዳማ",
+      "region": "[VERIFY] Oromia",
+      "latitude": 8.54,
+      "longitude": 39.27,
+      "parent_id": null
+    }
+  ]
+}

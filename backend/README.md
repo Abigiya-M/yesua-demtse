@@ -2,7 +2,7 @@
 
 Python AI integration layer for the GBV support platform. Users may write in Amharic (fidel), Latin-typed Amharic, or English.
 
-This package is the **backend only** (`backend/`). The survivor/staff UI lives in `../web/`. This module does **not** include the Telegram bot, web UI, or responder portal.
+This package is the **backend only** (`backend/`). The survivor/staff UI lives in `../web/`. Telegram nearby handlers live in `app/telegram_bot.py` (optional runner; not a full product bot yet).
 
 ## Hard design rules (do not violate)
 
@@ -76,12 +76,29 @@ docker compose up --build
 
 ### Endpoints (survivor — no auth)
 
+Aligned with `web/src/api/client.ts` when `NEXT_PUBLIC_API_BASE` points at this API.
+
 | Method | Path | Notes |
 |--------|------|--------|
 | GET | `/health` | Status + model IDs |
-| POST | `/message` | Body: `text`, optional `session_id`, `language_setting` (`am`\|`en`), `option`, `region`, `channel` |
-| GET | `/rights` | Verified law facts + legal-info label |
-| GET | `/shelters` | Verified shelters only; **no street addresses** |
+| POST | `/message` | Web shape when `channel=web`: `escalate`, string `options`, `sources[{title,article,date}]`. Accepts `language` and `delete_after_hours`. |
+| GET | `/rights` | Know-my-rights form: `found`, `is_crime`, `rights[]`, `next_steps[]`, `sources` |
+| GET | `/shelters` | Directory for Find shelter form → `{ results: Service[] }`. Shelters: **address always null**. |
+| POST | `/referral-failure` | Anonymous gap event; returns `{ next }` next eligible entry |
+| POST | `/nearby` | Find help near me (JSON body only — never GET coords). Coarsens location in memory then discards it. |
+| GET | `/towns` | Town picker list |
+| POST | `/consent` / `/handoff` | Consent then case handoff (no chat text stored) |
+| POST | `/session/delete` | Deletes **our** session copy only |
+
+### Staff (Bearer token from `POST /auth/login`)
+
+| Method | Path | Notes |
+|--------|------|--------|
+| POST | `/auth/login` | Demo login (disabled when `ENV=production`) |
+| GET/PATCH | `/cases`, `/cases/{id}` | Responder queue |
+| GET | `/insights` | Aggregates with min-group suppression |
+| GET | `/audit-log` | Read-only audit |
+| GET/POST/PUT | `/admin/services`, `/admin/laws` | Admin mirrors (in-memory until persistence) |
 
 Example:
 
@@ -96,8 +113,25 @@ curl -s -X POST http://localhost:8000/message \
 
 `scrub → detect language → triage → emergency (high / minor / self-harm) → playbook → retrieval → write_reply → safety.check → anonymous event → ReplyPayload`
 
-- Emergency: hotlines first, offer shelter + human, pause normal flow until she chooses.
+- Emergency: hotlines first, offer shelter + human + find_help, pause normal flow until she chooses.
+- **Find help near me:** option `find_help` is injected into reply options. In a crisis, hotlines come first; nearby results unlock only after `show_nearby`. Outside crisis, `find_help` opens a town picker (`nearby_town:<id>`).
 - Empty law retrieval on a violence case needing law facts → “no clear provision”, offer a person, `legal_gap` event (case types only — no text).
+
+## Find help near me
+
+- **API:** `POST /nearby` with JSON `{ need, location?: {lat,lon}, town_id? }` — never put coordinates in query strings. Location is coarsened (~0.01°, VERIFY) in memory and discarded.
+- **Shelters:** no coordinates, addresses, landmarks, or distance. Listed by town only. Loader rejects shelter rows that include location fields.
+- **Telegram:** `python -m app.telegram_bot` with `TELEGRAM_BOT_TOKEN`. Button “Find help near me” → one-time keyboard (share location / choose area / cancel). Live and edited locations ignored. Honest note: the location message stays in her Telegram chat until she deletes it; we do not keep a copy.
+- **Seed:** `python -m scripts.seed_nearby_services` — refuses when `ENV=production`.
+
+### How to add a verified directory entry
+
+1. Add an object to `data/services.json` with `kind`, `name_en` / `name_am`, `town` / `town_id`, `phone`, `hours_text`, `serves`, `languages`, `capabilities`, `status`, `verified_by`, `last_verified`.
+2. Public places only: `address_text`, `latitude`, `longitude`.
+3. Shelters only: `intake_route` — **never** latitude/longitude/address_text.
+4. Call the partner by phone; confirm hours, who they serve, and capabilities. Set `verified_by` to the reviewer name/org and `last_verified` to today’s ISO date.
+5. Run `python -m scripts.seed_nearby_services` (non-production) and `pytest tests/test_data_loaders.py tests/test_nearby.py`.
+6. Entries older than `nearby.max_age_days` (default 180, VERIFY) are excluded from user results.
 
 ## Build law index
 
@@ -146,14 +180,39 @@ Nothing below is production-ready legal/clinical content. Replace after native-s
 | `VERIFY_LAW_ID_4` | same (sextortion / online abuse) |
 | `VERIFY_LAW_ID_5` | same (workplace / school harassment) |
 
-### Services (`data/services.json`)
+### Services (`data/services.json`) — all phones/hours/coords are placeholders
 
-| ID | Fields to verify |
-|----|------------------|
-| `hotline_verify_1` | name, phone, intake_route, verified_by, last_verified |
-| `hotline_verify_2` | name, phone, intake_route, verified_by, last_verified |
-| `shelter_verify_addis_1` | name, town, phone, intake_route, verified_by, last_verified; `address` is **INTERNAL ONLY** — never expose via API |
-| `service_unverified_example` | intentionally unverified; must stay out of public lists |
+| ID | Who must verify | Fields |
+|----|-----------------|--------|
+| `hotline_verify_1` | National / partner hotline owner | name, phone, intake_route, hours, verified_by, last_verified |
+| `hotline_verify_2` | Police / emergency number authority | same |
+| `hospital_addis_verify_1` | Hospital admin (phone) | name, phone, hours, address_text, lat/lon, capabilities (`post_assault_care`) |
+| `health_center_addis_verify_1` | Health center | same (no post_assault unless tagged) |
+| `one_stop_addis_verify_1` | One-stop center partner | same + `post_assault_care` |
+| `police_addis_verify_1` | Station desk | name, phone, hours, address_text, lat/lon |
+| `gender_desk_addis_verify_1` | Gender desk | same + `gender_desk` capability |
+| `legal_aid_addis_verify_1` | Legal aid NGO | same + `free_legal_aid` |
+| `shelter_addis_verify_1` | Shelter intake partner | name, town, phone, **intake_route only** — no address/coords |
+| `hospital_adama_verify_1` | Adama hospital | public place fields |
+| `police_adama_verify_1` | Adama police | public place fields |
+| `shelter_adama_verify_1` | Adama shelter | intake_route only; status may be `full` |
+| `service_unverified_example` | — | must stay out of public lists |
+
+### Towns (`data/towns.json`)
+
+| ID | Verify |
+|----|--------|
+| `addis_ababa`, `addis_bole`, `addis_kirkos`, `adama` | name_en / name_am, public centroid lat/lon (VERIFY) |
+
+### Nearby config (`config.yaml` → `nearby`)
+
+| Key | Verify |
+|-----|--------|
+| `grid_degrees` | Coarsening (~1 km default 0.01) |
+| `max_age_days` | Stale cutoff (default 180) |
+| `max_radius_km` | Search radius |
+| `ethiopia_bbox` | Country bounding box |
+| `map_link_template` | Destination-only map URL |
 
 ### Playbooks (`data/playbooks/`)
 
