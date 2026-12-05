@@ -9,7 +9,7 @@ export default function Hero() {
   const { t } = useLanguage();
 
   return (
-    <section className="bg-linear-to-b from-surface-low to-surface px-4 pb-14 pt-10 lg:px-6 lg:pb-16 lg:pt-12">
+    <section className="bg-linear-to-b from-surface-low to-surface px-4 pb-14 pt-10 lg:px-6 lg:pb-20 lg:pt-12">
       <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-12">
         <div className="flex flex-col items-start gap-5 lg:col-span-7">
           <span className="inline-flex w-fit items-center rounded-full border border-line bg-surface-card px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.11em] text-primary">
@@ -46,10 +46,10 @@ export default function Hero() {
         <div className="flex justify-center lg:col-span-5 lg:justify-end">
           <figure className="w-full max-w-sm rounded-2xl border border-line bg-surface-card p-2 shadow-[0_18px_40px_-14px_rgba(48,35,31,0.16)]">
             <Image
-              src="/images/portrait.webp"
+              src="/images/seated-woman.webp"
               alt={t("hero_image_alt")}
-              width={800}
-              height={1192}
+              width={896}
+              height={1200}
               priority
               sizes="(min-width: 1024px) 368px, 90vw"
               className="h-auto w-full rounded-xl"

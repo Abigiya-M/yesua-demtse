@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { LogOut } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { deleteSession } from "@/api/client";
 import { getSessionId } from "@/lib/session";
@@ -42,9 +41,8 @@ export default function QuickExit() {
       type="button"
       onClick={quickExit}
       aria-label={t("quick_exit_label")}
-      className="inline-flex min-h-9 items-center gap-2 rounded-full bg-surface-card px-4 text-sm font-semibold text-ink shadow-sm transition-colors hover:bg-rose"
+      className="inline-flex min-h-9 items-center rounded-full bg-surface-card px-4 text-[13px] font-semibold text-ink shadow-sm transition-colors hover:bg-rose"
     >
-      <LogOut size={16} aria-hidden="true" />
       {t("quick_exit")}
     </button>
   );

@@ -11,10 +11,10 @@ export default function Purpose() {
       <div className="mx-auto grid max-w-5xl grid-cols-1 items-center gap-10 lg:grid-cols-2">
         <figure className="rounded-2xl border border-line bg-surface-card p-2 shadow-[0_16px_36px_-14px_rgba(48,35,31,0.14)]">
           <Image
-            src="/images/comfort.webp"
+            src="/images/women-together.webp"
             alt={t("purpose_image_alt")}
-            width={1400}
-            height={933}
+            width={1200}
+            height={896}
             sizes="(min-width: 1024px) 480px, 92vw"
             className="h-auto w-full rounded-xl"
           />
