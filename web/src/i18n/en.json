@@ -2,23 +2,19 @@
   "brand": "Yesua Demtse",
   "brand_sub": "Her Voice",
   "skip_to_content": "Skip to main content",
-
   "quick_exit": "Quick exit",
   "quick_exit_label": "Quick exit: leave this site now",
   "emergency_label": "In danger now? Call",
   "emergency_police": "Police",
   "emergency_ewla": "EWLA",
-
   "nav_help": "How we help",
   "nav_safety": "Your safety",
   "nav_how": "How it works",
   "nav_label": "Main",
   "language_label": "Language",
-
   "get_help_now": "Get help now",
   "talk_to_us": "Talk to us",
   "open": "Open",
-
   "hero_eyebrow": "Safe · Private · In your language",
   "hero_title_before": "Her voice ",
   "hero_title_em": "deserves",
@@ -26,7 +22,6 @@
   "hero_subtitle": "A safe companion for women facing any kind of violence in Ethiopia. Learn your rights, find a shelter and talk to a legal volunteer. You do not have to give your name.",
   "hero_note": "What happened is not your fault. You choose every step.",
   "hero_image_alt": "Illustration of a woman wearing an orange headwrap",
-
   "help_eyebrow": "How we can help",
   "help_title": "Support for your next step, all in one place.",
   "help_1_title": "Get help now",
@@ -39,12 +34,10 @@
   "help_4_text": "You see exactly what will be shared. Nothing is sent until you say yes.",
   "help_5_title": "I am worried about someone",
   "help_5_text": "What you can do if a friend, a relative or a child may be at risk.",
-
   "purpose_eyebrow": "You are not alone",
   "purpose_title": "A place where every woman can speak, be heard and feel safe.",
   "purpose_text": "Many women stay silent because they do not know where to go or whom to trust. Yesua Demtse walks with you from your first message to safety, justice and recovery, at your own pace.",
   "purpose_image_alt": "Illustration of women holding hands in a circle",
-
   "safety_eyebrow": "Your safety",
   "safety_title": "Built to protect your privacy.",
   "safety_1_title": "No name needed",
@@ -54,7 +47,6 @@
   "safety_3_title": "Leave in one tap",
   "safety_3_text": "Quick exit closes this site at once. Your chat is deleted after 24 hours, or sooner if you choose.",
   "safety_limit": "No app is fully anonymous. If someone may check your phone, use Quick exit and clear your browser history.",
-
   "how_eyebrow": "How it works",
   "how_title": "Your next step starts here.",
   "how_1_label": "Tell us",
@@ -66,16 +58,32 @@
   "how_3_label": "Connect",
   "how_3_title": "Reach trusted support",
   "how_3_text": "Find a shelter or talk to a legal volunteer when you are ready.",
-
   "cta_title_before": "Your voice matters. Your safety ",
   "cta_title_em": "matters",
   "cta_title_after": ".",
   "cta_text": "Whenever you are ready, we are here. Day or night.",
-
   "footer_about": "A safe, multilingual companion for survivors of gender-based violence in Ethiopia.",
   "footer_tools": "Tools",
   "footer_trust": "Trust and safety",
   "footer_settings": "Settings and privacy",
   "footer_disclaimer": "This is information, not legal advice.",
-  "footer_demo": "Demonstration prototype. Service details are still being verified."
+  "footer_demo": "Demonstration prototype. Service details are still being verified.",
+  "back": "Back",
+  "help_page_title": "Get help now",
+  "help_page_subtitle": "You are not alone. Support is here.",
+  "emergency_title": "If you are in danger now, call",
+  "check_label": "Safety check",
+  "check_of": "of",
+  "check_q1": "Are you safe right now?",
+  "check_q2": "Is the person who hurt you nearby?",
+  "check_q3": "Do you need a safe place tonight?",
+  "check_yes": "Yes",
+  "check_no": "No",
+  "check_unsure": "Not sure",
+  "check_done_title": "Thank you for telling us.",
+  "check_done_urgent": "Your safety comes first. If you feel unsafe, call one of these numbers now, or find a safe place below.",
+  "check_done_calm": "You can find a shelter or talk with us below, whenever you are ready.",
+  "check_again": "Check again",
+  "check_privacy": "Your answers are not saved.",
+  "find_shelter": "Find shelter"
 }
