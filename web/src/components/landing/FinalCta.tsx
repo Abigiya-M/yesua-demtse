@@ -1,29 +1,42 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Heart } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageProvider";
 
 const lift = "transition-all duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]";
 
-// Closing band: a handwritten line, the last invitation, and a sunrise scene.
-// The scene is drawn here in SVG. To use an illustration instead, replace <Sunrise /> with an image.
+// Closing band: a handwritten line and the last invitation, over the sunrise illustration.
 export default function FinalCta() {
   const { t } = useLanguage();
 
   return (
-    <section className="relative isolate overflow-hidden bg-linear-to-r from-[#8a2f22] via-[#b4533a] to-[#dd9a5f] px-4 pb-16 pt-24 text-on-primary sm:px-6 lg:px-10 lg:pb-20 lg:pt-32">
+    <section className="group/band relative isolate overflow-hidden bg-[#8a2f22] px-4 pb-[19rem] pt-24 text-on-primary sm:px-6 lg:px-10 lg:pb-24 lg:pt-36">
+      {/* Picture: bottom part on phones, the whole band on wide screens. It drifts slightly while the band is hovered. */}
+      <div className="absolute inset-x-0 bottom-0 -z-20 h-[19rem] lg:inset-0 lg:h-full">
+        <Image
+          src="/images/sunrise.webp"
+          alt={t("cta_image_alt")}
+          fill
+          sizes="100vw"
+          className="object-cover object-[88%_60%] transition-transform duration-[2500ms] ease-out group-hover/band:scale-[1.03] lg:object-[100%_62%]"
+        />
+      </div>
+
+      {/* Warm wash so the words are easy to read: top-down on phones, left-to-right on wide screens */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-b from-[#8a2f22] from-52% via-[#8a2f22]/75 via-66% to-transparent to-88% lg:hidden" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 hidden bg-linear-to-r from-[#8a2f22] from-46% via-[#8a2f22]/85 via-60% to-transparent to-76% lg:block" />
+
       {/* Wave edge in the colour of the section above */}
       <svg aria-hidden="true" viewBox="0 0 1440 90" preserveAspectRatio="none" className="absolute inset-x-0 -top-px block h-12 w-full rotate-180 text-surface-card lg:h-20">
         <path fill="currentColor" d="M0 54C150 92 330 18 520 38s330 62 520 34 270-58 400-30v48H0Z" />
       </svg>
 
-      <Sunrise />
-
-      <div className="reveal mx-auto grid max-w-[88rem] grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+      <div className="reveal mx-auto grid max-w-[88rem] grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10">
         <div className="flex gap-4 lg:col-span-4">
           <span aria-hidden="true" className="font-headline text-7xl leading-none text-[#f3d9a4]/80">“</span>
-          <p className="font-script text-[2.4rem] leading-[1.15] text-on-primary lg:text-5xl">
+          <p className="font-script text-[2.4rem] leading-[1.15] lg:text-5xl">
             {t("cta_quote_1")}
             <br />
             {t("cta_quote_2")}
@@ -57,33 +70,5 @@ export default function FinalCta() {
         </div>
       </div>
     </section>
-  );
-}
-
-// A calm sunrise over hills with a few birds. Decorative only.
-function Sunrise() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 720 360"
-      preserveAspectRatio="xMaxYMax slice"
-      className="pointer-events-none absolute inset-0 -z-10 h-full w-full opacity-60 lg:opacity-100"
-    >
-      <circle className="sun-rise" cx="585" cy="176" r="74" fill="#fbe7b9" />
-      <circle className="sun-rise" cx="585" cy="176" r="104" fill="#fbe7b9" opacity="0.22" />
-      <g className="glide" fill="none" stroke="#5a1f17" strokeWidth="2.2" strokeLinecap="round">
-        <path d="M352 96q8-9 15 0q7-9 15 0" />
-        <path d="M410 66q6-7 11 0q6-7 11 0" />
-        <path d="M612 84q7-8 13 0q7-8 13 0" />
-      </g>
-      <path d="M0 290C120 232 240 262 350 236s200-74 370-34v158H0Z" fill="#9c3b2a" opacity="0.55" />
-      <path d="M0 322C140 270 260 312 400 280s210-60 320-26v106H0Z" fill="#7a2a1e" opacity="0.8" />
-      <path d="M0 346C170 312 330 344 470 322s170-30 250-14v52H0Z" fill="#5a1f17" />
-      {/* Grasses in the foreground */}
-      <g fill="none" stroke="#3d1510" strokeWidth="3" strokeLinecap="round">
-        <path d="M560 344q4-34-12-58M572 344q2-40 14-66M586 344q8-26 26-40" />
-        <path d="M120 350q2-24-10-40M132 350q4-28 16-44" />
-      </g>
-    </svg>
   );
 }
