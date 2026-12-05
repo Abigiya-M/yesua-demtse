@@ -5,6 +5,7 @@ import Purpose from "@/components/landing/Purpose";
 import SafetyCards from "@/components/landing/SafetyCards";
 import FinalCta from "@/components/landing/FinalCta";
 import SiteFooter from "@/components/landing/SiteFooter";
+import TiletBorder from "@/components/landing/TiletBorder";
 
 // Start (landing) page: PDR section 12.1.
 export default function StartPage() {
@@ -13,6 +14,7 @@ export default function StartPage() {
       <SiteHeader />
       <main id="main">
         <Hero />
+        <TiletBorder />
         <HelpList />
         <Purpose />
         <SafetyCards />
