@@ -59,16 +59,16 @@ export default function Hero() {
           <div style={step(3)} className="rise-in flex w-full flex-col gap-3 pt-2 sm:w-auto sm:flex-row sm:items-center sm:gap-3.5">
             <Link
               href="/help"
-              className={`inline-flex min-h-14 items-center justify-center rounded-full bg-on-primary px-8 text-base font-semibold text-primary shadow-[0_14px_30px_-10px_rgba(0,0,0,0.5)] hover:bg-cream hover:shadow-[0_18px_36px_-10px_rgba(0,0,0,0.6)] ${lift}`}
+              className={`inline-flex min-h-14 items-center justify-center rounded-full bg-on-primary px-8 text-base font-semibold text-primary shadow-[0_14px_30px_-10px_rgba(34,34,38,0.3)] hover:bg-cream hover:shadow-[0_18px_36px_-10px_rgba(34,34,38,0.3)] ${lift}`}
             >
               {t("get_help_now")}
             </Link>
             <Link
               href="/chat"
-              className={`group inline-flex min-h-14 items-center justify-center gap-2 rounded-full border border-on-primary/70 px-8 text-base font-semibold text-on-primary hover:bg-white/15 ${lift}`}
+              className={`group inline-flex min-h-14 items-center justify-center gap-2 rounded-full border border-on-primary/70 px-8 text-base font-semibold text-on-primary hover:bg-on-primary/15 ${lift}`}
             >
               {t("talk_to_us")}
-              <ArrowRight size={18} aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1" />
+              <ArrowRight size={20} aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1" />
             </Link>
           </div>
 

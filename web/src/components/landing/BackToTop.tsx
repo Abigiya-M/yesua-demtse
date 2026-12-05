@@ -22,7 +22,7 @@ export default function BackToTop() {
       aria-label={t("back_to_top")}
       tabIndex={show ? 0 : -1}
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      className={`fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-on-primary shadow-[0_10px_24px_-8px_rgba(150,52,38,0.55)] transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-primary-hover active:scale-95 ${
+      className={`fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-on-primary shadow-[0_10px_24px_-8px_rgba(34,34,38,0.3)] transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-primary-hover active:scale-95 ${
         show ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
       }`}
     >

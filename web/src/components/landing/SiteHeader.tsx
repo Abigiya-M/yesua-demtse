@@ -45,7 +45,7 @@ export default function SiteHeader() {
 
   const linkStyle = (isActive: boolean) => {
     if (solid) return isActive ? "bg-primary-soft/60 font-semibold text-primary" : "text-ink-soft hover:bg-surface-low hover:text-primary";
-    return isActive ? "bg-white/20 font-semibold text-on-primary" : "text-on-primary/90 hover:bg-white/15 hover:text-on-primary";
+    return isActive ? "bg-on-primary/20 font-semibold text-on-primary" : "text-on-primary/90 hover:bg-on-primary/15 hover:text-on-primary";
   };
 
   return (
@@ -60,7 +60,7 @@ export default function SiteHeader() {
             className={`flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-300 group-hover:rotate-[-8deg] ${
               solid
                 ? "border-primary bg-surface-low text-primary group-hover:bg-primary group-hover:text-on-primary"
-                : "border-on-primary/70 bg-white/10 text-on-primary group-hover:bg-on-primary group-hover:text-primary"
+                : "border-on-primary/70 bg-on-primary/10 text-on-primary group-hover:bg-on-primary group-hover:text-primary"
             }`}
           >
             <Logo size={20} />
@@ -87,8 +87,8 @@ export default function SiteHeader() {
             href="/help"
             className={`hidden min-h-11 items-center rounded-full px-5 text-[15px] font-semibold transition-all duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] lg:inline-flex ${
               solid
-                ? "bg-primary text-on-primary shadow-[0_6px_18px_-6px_rgba(150,52,38,0.4)] hover:bg-primary-hover"
-                : "bg-on-primary text-primary shadow-[0_8px_20px_-8px_rgba(0,0,0,0.45)] hover:bg-cream"
+                ? "bg-primary text-on-primary shadow-[0_6px_18px_-6px_rgba(34,34,38,0.22)] hover:bg-primary-hover"
+                : "bg-on-primary text-primary shadow-[0_8px_20px_-8px_rgba(34,34,38,0.27)] hover:bg-cream"
             }`}
           >
             {t("get_help_now")}
