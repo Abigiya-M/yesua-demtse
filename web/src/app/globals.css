@@ -169,41 +169,14 @@ html[lang="am"] h3 {
   animation: settle 2.2s cubic-bezier(0.2, 0, 0, 1) both;
 }
 
-/* Irregular, hand-drawn-looking shape for the "You are not alone" words. It stays still. */
+/* Irregular, hand-drawn-looking speech bubble for the "You are not alone" words. It stays still. */
 .blob {
   border-radius: 66% 34% 52% 48% / 42% 60% 40% 58%;
-}
-.blob-back {
-  border-radius: 48% 52% 40% 60% / 58% 44% 56% 42%;
-  transform: translate(16px, 14px) rotate(-4deg);
-}
-.blob-frame::before {
-  content: "";
-  position: absolute;
-  inset: -12px;
-  z-index: -1;
-  border: 1.5px dashed var(--color-gold-light);
-  border-radius: 40% 60% 62% 38% / 60% 42% 58% 40%;
-  pointer-events: none;
-}
-/* On tablets the shape stays still: there is less room, and the text must never cross the outline. */
-@media (max-width: 1023px) {
-  .blob {
-    animation: none;
-  }
 }
 /* On small screens a gentler shape, so no word is squeezed at the corners. */
 @media (max-width: 639px) {
   .blob {
     border-radius: 64px 30px 72px 38px / 44px 70px 36px 76px;
-  }
-  .blob-frame::before {
-    inset: -8px;
-    border-radius: 38px 70px 44px 78px / 72px 40px 80px 36px;
-  }
-  .blob-back {
-    border-radius: 70px 36px 64px 30px / 36px 72px 40px 66px;
-    transform: translate(8px, 8px);
   }
 }
 
@@ -219,6 +192,29 @@ html[lang="am"] h3 {
     mask-image: linear-gradient(to bottom, #000 80%, transparent), linear-gradient(to right, #000 86%, transparent);
     mask-composite: intersect;
   }
+}
+
+/* Flip cards ("Your safety"): the front shows the icon and title, the back shows the description. */
+.flip {
+  perspective: 1400px;
+}
+.flip-inner {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.flip[aria-pressed="true"] .flip-inner {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-back {
+  transform: rotateY(180deg);
 }
 
 /* Slow drifting patches of colour, and a gentle pulse on the small dot. */
