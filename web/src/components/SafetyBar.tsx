@@ -12,17 +12,19 @@ export default function SafetyBar() {
   return (
     <div className="fixed inset-x-0 top-0 z-50 bg-ink text-cream">
       <div className="mx-auto flex h-12 max-w-6xl items-center justify-between gap-3 px-4 lg:px-6">
-        <p className="flex min-w-0 items-center gap-x-3 text-sm">
+        <p className="flex min-w-0 items-center gap-x-2 text-[13px] font-medium tracking-wide">
           <Phone size={16} aria-hidden="true" className="shrink-0 text-gold-light" />
           <span className="hidden sm:inline">{t("emergency_label")}</span>
-          {EMERGENCY_NUMBERS.map((n) => (
-            <a
-              key={n.phone}
-              href={`tel:${n.phone}`}
-              className="whitespace-nowrap font-semibold text-on-primary underline-offset-4 hover:underline"
-            >
-              {t(n.labelKey)} {n.phone}
-            </a>
+          {EMERGENCY_NUMBERS.map((n, i) => (
+            <span key={n.phone} className="flex items-center gap-x-2">
+              {i > 0 && <span aria-hidden="true">·</span>}
+              <a
+                href={`tel:${n.phone}`}
+                className="whitespace-nowrap text-on-primary underline-offset-4 hover:underline"
+              >
+                {t(n.labelKey)} {n.phone}
+              </a>
+            </span>
           ))}
         </p>
         <QuickExit />
