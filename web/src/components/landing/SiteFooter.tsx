@@ -15,7 +15,7 @@ const TOOLS: { href: string; label: TextKey }[] = [
 export default function SiteFooter() {
   const { t } = useLanguage();
   const heading = "text-[11px] font-semibold uppercase tracking-[0.11em] text-gold-light";
-  const link = "text-[15px] text-cream underline-offset-4 hover:text-surface hover:underline";
+  const link = "link-grow w-fit text-[15px] text-cream hover:text-surface";
 
   return (
     <>
