@@ -169,32 +169,6 @@ html[lang="am"] h3 {
   animation: settle 2.2s cubic-bezier(0.2, 0, 0, 1) both;
 }
 
-/* Closing scene: the sun rises a little and birds glide as the band scrolls into view. */
-@keyframes sun-rise {
-  from {
-    transform: translateY(28px);
-    opacity: 0.6;
-  }
-}
-@keyframes glide {
-  to {
-    transform: translate(26px, -10px);
-  }
-}
-.sun-rise {
-  animation: sun-rise 2.4s cubic-bezier(0.2, 0, 0, 1) both;
-}
-@supports (animation-timeline: view()) {
-  .sun-rise {
-    animation: sun-rise linear both;
-    animation-timeline: view();
-    animation-range: entry 0% cover 45%;
-  }
-}
-.glide {
-  animation: glide 9s ease-in-out infinite alternate;
-}
-
 /* Slow drifting patches of colour, and a gentle pulse on the small dot. */
 @keyframes float-a {
   to {
