@@ -1,11 +1,11 @@
 "use client";
 
-import { Info, LogOut, ShieldCheck, UserX, type LucideIcon } from "lucide-react";
+import { Info, LogOut, ShieldCheck, UserRoundX, type LucideIcon } from "lucide-react";
 import { useLanguage, type TextKey } from "@/i18n/LanguageProvider";
 
 // Privacy promises from PDR section 14. Each one must stay true in the product.
 const CARDS: { icon: LucideIcon; title: TextKey; text: TextKey }[] = [
-  { icon: UserX, title: "safety_1_title", text: "safety_1_text" },
+  { icon: UserRoundX, title: "safety_1_title", text: "safety_1_text" },
   { icon: ShieldCheck, title: "safety_2_title", text: "safety_2_text" },
   { icon: LogOut, title: "safety_3_title", text: "safety_3_text" },
 ];
@@ -32,7 +32,7 @@ export default function SafetyCards() {
                   <c.icon size={18} aria-hidden="true" />
                 </span>
               </div>
-              <h3 className="font-headline text-[1.4rem] font-semibold leading-tight text-ink">{t(c.title)}</h3>
+              <h3 className="font-headline text-xl font-semibold leading-tight text-ink">{t(c.title)}</h3>
               <p className="text-[15px] leading-relaxed text-pretty text-ink-soft">{t(c.text)}</p>
             </div>
           ))}

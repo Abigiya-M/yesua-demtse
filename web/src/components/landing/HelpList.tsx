@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, HeartHandshake, House, Phone, Scale, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, HandHeart, House, Phone, Scale, UsersRound, type LucideIcon } from "lucide-react";
 import { useLanguage, type TextKey } from "@/i18n/LanguageProvider";
 
 // The five actions of the Start screen (PDR 12.1), in the PDR order.
@@ -9,8 +9,8 @@ const ITEMS: { href: string; icon: LucideIcon; title: TextKey; text: TextKey }[]
   { href: "/help", icon: Phone, title: "help_1_title", text: "help_1_text" },
   { href: "/rights", icon: Scale, title: "help_2_title", text: "help_2_text" },
   { href: "/shelter", icon: House, title: "help_3_title", text: "help_3_text" },
-  { href: "/volunteer", icon: HeartHandshake, title: "help_4_title", text: "help_4_text" },
-  { href: "/chat", icon: Users, title: "help_5_title", text: "help_5_text" },
+  { href: "/volunteer", icon: HandHeart, title: "help_4_title", text: "help_4_text" },
+  { href: "/chat", icon: UsersRound, title: "help_5_title", text: "help_5_text" },
 ];
 
 export default function HelpList() {
@@ -21,7 +21,7 @@ export default function HelpList() {
       <div className="mx-auto flex max-w-5xl flex-col gap-10">
         <div className="flex flex-col gap-2">
           <span className="text-[11px] font-semibold uppercase tracking-[0.11em] text-primary">{t("help_eyebrow")}</span>
-          <h2 className="max-w-2xl font-headline text-[2rem] font-semibold leading-[1.12] tracking-tight text-balance text-ink lg:text-5xl">
+          <h2 className="font-headline text-[2rem] font-semibold leading-[1.12] tracking-tight text-balance text-ink lg:text-5xl">
             {t("help_title")}
           </h2>
         </div>
