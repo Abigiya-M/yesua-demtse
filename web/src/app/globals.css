@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+/* Design tokens: warm, calm palette from the team design. */
+@theme {
+  --color-primary: #963426;
+  --color-primary-hover: #b84735;
+  --color-on-primary: #fffdf9;
+
+  --color-surface: #f5f0e7;
+  --color-surface-low: #faf6ee;
+  --color-surface-card: #fffdf9;
+  --color-surface-high: #e7e2d9;
+  --color-hero: #ded7c5;
+
+  --color-ink: #30231f;
+  --color-ink-soft: #53433f;
+  --color-line: #c7bdb0;
+  --color-outline: #85736e;
+
+  --color-gold: #735b29;
+  --color-gold-light: #b89a62;
+  --color-rose: #c99b8d;
+  --color-cream: #eae0d2;
+  --color-charcoal: #292421;
+
+  --font-headline: var(--font-cormorant), var(--font-ethiopic), Georgia, serif;
+  --font-body: var(--font-inter), var(--font-ethiopic), "Nyala", system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 7.5rem; /* keeps anchored sections clear of the fixed bars */
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Amharic letters are wider and taller: give headlines more room. */
+html[lang="am"] h1,
+html[lang="am"] h2,
+html[lang="am"] h3 {
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-gold-light);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
