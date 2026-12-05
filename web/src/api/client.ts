@@ -1,5 +1,5 @@
 // All backend calls go through this file (PDR section 9).
-import { mockGetServices, mockReportFailure, mockSendMessage } from "./mock";
+import { mockGetServices, mockReportFailure, mockSendMessage, mockShare } from "./mock";
 
 // Set NEXT_PUBLIC_API_BASE (for example http://localhost:8000) to use the real backend.
 // When it is empty the app uses built-in mock replies.
@@ -86,4 +86,47 @@ export async function reportReferralFailure(
   });
   if (!res.ok) throw new Error(`POST /referral-failure failed: ${res.status}`);
   return (await res.json()).next ?? null;
+}
+
+// ---- Consent and handoff: POST /consent, POST /handoff (PDR 6.2) ----
+
+export type ConsentField = "case_type" | "region" | "urgency" | "contact_method" | "help_wanted";
+export type SharedFields = Partial<Record<ConsentField, string>>;
+export type HandoffStatus = "sent" | "seen" | "accepted" | "declined" | "referred";
+export type Handoff = { consent_id: string; case_id: string; status: HandoffStatus };
+
+// Two steps on purpose: the consent record is written first, and a case can only be
+// created with a valid consent_id. Only the fields she ticked are sent.
+export async function shareWithVolunteer(sessionId: string | null, fields: SharedFields): Promise<Handoff> {
+  if (USE_MOCKS) return mockShare();
+  const post = async (path: string, body: unknown) => {
+    const res = await fetch(`${API_BASE}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error(`POST ${path} failed: ${res.status}`);
+    return res.json();
+  };
+  const consent = await post("/consent", {
+    session_id: sessionId,
+    recipient_type: "legal_volunteer",
+    fields_shared: Object.keys(fields),
+  });
+  const handoff = await post("/handoff", { session_id: sessionId, consent_id: consent.consent_id, fields });
+  return { consent_id: consent.consent_id, case_id: handoff.case_id, status: handoff.status ?? "sent" };
+}
+
+// TODO(backend): these two endpoints are not in PDR section 9 yet. Agree the paths with the backend team.
+export async function getHandoffStatus(caseId: string): Promise<HandoffStatus> {
+  if (USE_MOCKS) return "sent";
+  const res = await fetch(`${API_BASE}/handoff/${encodeURIComponent(caseId)}/status`);
+  if (!res.ok) throw new Error(`GET handoff status failed: ${res.status}`);
+  return (await res.json()).status;
+}
+
+export async function revokeConsent(consentId: string): Promise<void> {
+  if (USE_MOCKS) return;
+  const res = await fetch(`${API_BASE}/consent/${encodeURIComponent(consentId)}/revoke`, { method: "POST" });
+  if (!res.ok) throw new Error(`POST consent revoke failed: ${res.status}`);
 }

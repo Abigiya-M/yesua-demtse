@@ -2,7 +2,7 @@
 // In the real product the backend's danger rules decide the level, never this file.
 // Replies here contain no laws, numbers or addresses on purpose: those must come
 // from the reviewed library through the API (PDR NFR-12).
-import type { MessageResponse, Service } from "./client";
+import type { Handoff, MessageResponse, Service } from "./client";
 
 const DANGER_WORDS = [
   "danger", "scared", "afraid", "kill", "weapon", "right now", "hurt me",
@@ -114,4 +114,11 @@ export async function mockReportFailure(service: Service, lang: "en" | "am"): Pr
     (s) => s.town === service.town && s.entry_id !== service.entry_id && s.status !== "full",
   );
   return next ? localize(next, lang) : null;
+}
+
+// ---- Consent and handoff ----
+// MOCK ONLY: nothing leaves the browser and no volunteer receives anything.
+export async function mockShare(): Promise<Handoff> {
+  await new Promise((r) => setTimeout(r, 500));
+  return { consent_id: `mock-consent-${crypto.randomUUID()}`, case_id: `mock-case-${crypto.randomUUID()}`, status: "sent" };
 }
