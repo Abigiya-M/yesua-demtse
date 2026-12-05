@@ -59,7 +59,7 @@ export default function HelpList() {
       const width = el.clientWidth;
       const small = width < 640;
       const cardW = small ? 210 : Math.round(Math.max(220, Math.min(260, width / 5.6))); // small cards, so more of them show and the arc is easy to see
-      m.step = cardW + (small ? 6 : 10);
+      m.step = Math.round(cardW * (small ? 0.86 : 0.8)); // closer than a card width: the middle cards are drawn small and the edge cards are turned, so both take less room
       m.total = m.step * CARDS.length;
 
       if (m.target !== null) {
@@ -77,11 +77,11 @@ export default function HelpList() {
       cardEls.current.forEach((card, i) => {
         if (!card) return;
         const x = ((((i * m.step + m.offset) % m.total) + m.total) % m.total) - m.total / 2;
-        const n = Math.max(-1.5, Math.min(1.5, x / half)); // -1 at the left edge, 0 in the middle, 1 at the right edge
+        const n = Math.max(-1.2, Math.min(1.2, x / half)); // -1 at the left edge, 0 in the middle, 1 at the right edge
         const edge = Math.abs(n);
         card.style.width = `${cardW}px`;
         card.style.marginLeft = `${-cardW / 2}px`;
-        card.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0) rotateY(${(-n * (small ? 26 : 42)).toFixed(2)}deg) scale(${(0.78 + 0.3 * edge).toFixed(3)})`;
+        card.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0) rotateY(${(-n * (small ? 32 : 52)).toFixed(2)}deg) scale(${(0.7 + 0.38 * edge * edge).toFixed(3)})`;
         card.style.zIndex = String(Math.round(edge * 100));
       });
       raf = requestAnimationFrame(frame);
@@ -151,7 +151,7 @@ export default function HelpList() {
             e.stopPropagation();
           }
         }}
-        style={ready ? { perspective: "1000px" } : undefined}
+        style={ready ? { perspective: "900px" } : undefined}
         className={
           ready
             ? "relative mt-2 h-[25rem] touch-pan-y select-none lg:mt-0 lg:h-[27rem]" // the middle cards are smaller, so the stage already leaves room under the heading

@@ -1,40 +1,53 @@
 "use client";
 
 import Image from "next/image";
+import { Heart } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageProvider";
 
-// "You are not alone": the illustration is the whole background, with the woman on the left
-// looking toward the words, which sit inside a soft, hand-drawn-looking shape on the right.
+// "You are not alone": the woman on the left looks toward the words, which sit in a small
+// hand-drawn-looking shape beside her, like something she is saying.
 export default function Purpose() {
   const { t } = useLanguage();
 
   return (
-    <section className="group/purpose relative isolate overflow-hidden bg-[#f2e8d6] px-4 sm:px-6 lg:px-10">
-      {/* Illustration. Its own background is the same cream as the section, so the two read as one picture. */}
-      <div className="purpose-art pointer-events-none relative mx-auto -mb-4 h-64 w-full max-w-[15rem] md:absolute md:bottom-0 md:left-0 md:mb-0 md:h-[86%] md:max-h-[30rem] md:w-[38%] md:max-w-none lg:left-[3%] lg:w-[34%]">
-        <Image
-          src="/images/profile.webp"
-          alt={t("purpose_image_alt")}
-          fill
-          sizes="(min-width: 768px) 36vw, 240px"
-          className="object-contain object-bottom transition-transform duration-[2500ms] ease-out group-hover/purpose:scale-[1.03] md:object-left-bottom"
-        />
-      </div>
+    <section className="relative isolate overflow-hidden bg-[#f2e8d6] px-4 sm:px-6 lg:px-10">
+      {/* A soft patch of colour behind the words */}
+      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-8 -z-10 hidden h-72 w-72 rounded-full bg-primary-soft/55 blur-3xl md:block" />
 
-      {/* Two soft patches of colour drifting behind the words */}
-      <div aria-hidden="true" className="float-slow pointer-events-none absolute right-[8%] top-6 -z-10 hidden h-64 w-64 rounded-full bg-primary-soft/50 blur-3xl lg:block" />
-      <div aria-hidden="true" className="float-slower pointer-events-none absolute bottom-6 right-[30%] -z-10 hidden h-64 w-64 rounded-full bg-gold-light/25 blur-3xl lg:block" />
+      {/* Narrow, centred layout so the picture and the words stay close on every screen */}
+      <div className="mx-auto grid max-w-5xl grid-cols-1 items-center gap-x-4 md:grid-cols-12 lg:gap-x-8">
+        {/* Illustration. Its own background is the same cream as the section, so no frame shows. */}
+        <div className="purpose-art pointer-events-none relative mx-auto -mb-4 h-64 w-full max-w-[15rem] md:col-span-5 md:mx-0 md:mb-0 md:h-[26rem] md:max-w-none md:self-end">
+          <Image
+            src="/images/profile.webp"
+            alt={t("purpose_image_alt")}
+            fill
+            sizes="(min-width: 768px) 400px, 240px"
+            className="object-contain object-bottom md:object-[92%_100%]"
+          />
+        </div>
 
-      <div className="relative mx-auto grid max-w-[88rem] grid-cols-1 items-center pb-14 md:min-h-[30rem] md:grid-cols-12 md:py-14 lg:min-h-[34rem] lg:py-16">
-        <div className="reveal md:col-span-7 md:col-start-6">
-          {/* Irregular shape: an outer dashed outline and the filled shape both change slowly */}
-          <div className="blob-frame relative mx-auto max-w-2xl">
-            <div className="blob flex flex-col gap-5 border-2 border-primary/55 bg-surface-card/90 px-8 py-12 shadow-[0_24px_60px_-24px_rgba(150,52,38,0.35)] backdrop-blur-sm transition-shadow duration-500 hover:shadow-[0_32px_70px_-22px_rgba(150,52,38,0.5)] sm:px-14 sm:py-14 lg:px-24 lg:py-20">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">{t("purpose_eyebrow")}</span>
-              <h2 className="font-headline text-[1.9rem] font-semibold leading-[1.12] text-balance text-ink lg:text-[2.6rem]">
+        <div className="reveal pb-14 md:col-span-7 md:py-14">
+          <div className="blob-frame relative mx-auto max-w-[31rem] md:mx-0">
+            {/* Tinted shape peeking out behind, for depth */}
+            <div aria-hidden="true" className="blob-back absolute inset-0 -z-10 bg-primary-soft" />
+            {/* Two small bubbles leading from her to the words */}
+            <span aria-hidden="true" className="absolute -left-3 bottom-14 hidden h-5 w-5 rounded-full border-2 border-primary/55 bg-surface-card md:block" />
+            <span aria-hidden="true" className="absolute -left-9 bottom-7 hidden h-3 w-3 rounded-full border-2 border-primary/55 bg-surface-card md:block" />
+
+            <div className="blob flex flex-col items-center gap-4 border-2 border-primary/60 bg-surface-card px-9 py-14 text-center shadow-[0_22px_50px_-22px_rgba(150,52,38,0.4)] sm:px-14 sm:py-16 lg:px-16 lg:py-20">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
+                <Heart size={12} aria-hidden="true" className="fill-current" />
+                {t("purpose_eyebrow")}
+              </span>
+              <h2 className="font-headline text-[1.7rem] font-semibold leading-[1.14] text-balance text-ink lg:text-[2.1rem]">
                 {t("purpose_title")}
               </h2>
-              <p className="text-lg text-pretty text-ink-soft">{t("purpose_text")}</p>
+              {/* A short woven stripe as a divider */}
+              <span aria-hidden="true" className="block w-20 overflow-hidden rounded-full">
+                <span className="tibeb-divider block" />
+              </span>
+              <p className="text-pretty leading-relaxed text-ink-soft">{t("purpose_text")}</p>
             </div>
           </div>
         </div>
