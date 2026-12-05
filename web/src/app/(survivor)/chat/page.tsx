@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { sendMessage, type MessageResponse } from "@/api/client";
 import { getSessionId, setSessionId } from "@/lib/session";
+import { getSettings } from "@/lib/settings";
 import PageHeader from "@/components/PageHeader";
 import ReplyCard from "@/components/chat/ReplyCard";
 import Composer from "@/components/chat/Composer";
@@ -34,7 +35,7 @@ export default function ChatPage() {
     setItems((prev) => [...prev, { id: newId(), kind: "user", text }]);
     setWaiting(true);
     try {
-      const response = await sendMessage(getSessionId(), text, lang);
+      const response = await sendMessage(getSessionId(), text, lang, getSettings().retentionHours);
       setSessionId(response.session_id);
       setItems((prev) => [...prev, { id: newId(), kind: "reply", response }]);
     } catch {
