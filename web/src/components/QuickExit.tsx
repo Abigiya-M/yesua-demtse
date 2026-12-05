@@ -3,18 +3,20 @@
 import { useEffect } from "react";
 import { LogOut } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { deleteSession } from "@/api/client";
+import { getSessionId } from "@/lib/session";
 
 // A neutral page to land on. replace() means the Back button cannot return here.
 const NEUTRAL_URL = "https://www.google.com/search?q=weather";
 
 export function quickExit() {
+  deleteSession(getSessionId()); // ask the backend to delete her chat now
   try {
     window.localStorage.clear();
     window.sessionStorage.clear();
   } catch {
     /* storage blocked: nothing to clear */
   }
-  // TODO: call POST /session/delete once the API is connected (PDR section 9).
   document.body.style.display = "none"; // hide at once, before the new page loads
   window.location.replace(NEUTRAL_URL);
 }

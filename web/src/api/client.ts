@@ -1,5 +1,5 @@
 // All backend calls go through this file (PDR section 9).
-import { mockSendMessage } from "./mock";
+import { mockGetCases, mockGetServices, mockReportFailure, mockSendMessage, mockShare } from "./mock";
 
 // Set NEXT_PUBLIC_API_BASE (for example http://localhost:8000) to use the real backend.
 // When it is empty the app uses built-in mock replies.
@@ -29,14 +29,149 @@ export async function sendMessage(
   sessionId: string | null,
   text: string,
   lang: "en" | "am",
+  deleteAfterHours: number,
 ): Promise<MessageResponse> {
   if (USE_MOCKS) return mockSendMessage(sessionId, text, lang);
 
   const res = await fetch(`${API_BASE}/message`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ session_id: sessionId, text, channel: "web", language: lang }),
+    body: JSON.stringify({
+      session_id: sessionId,
+      text,
+      channel: "web",
+      language: lang,
+      delete_after_hours: deleteAfterHours, // her choice in Settings (PDR FR-14)
+    }),
   });
   if (!res.ok) throw new Error(`POST /message failed: ${res.status}`);
   return res.json();
+}
+
+// ---- Services directory: GET /shelters and POST /referral-failure ----
+
+export type ServiceType = "shelter" | "one_stop_center" | "police_gender_desk" | "health_facility" | "hotline";
+export type ServiceStatus = "open" | "full" | "unknown";
+export type Town = "addis_ababa" | "adama";
+export type FailureReason = "full" | "closed" | "no_answer" | "too_far";
+
+// One verified directory entry (PDR 11.3). The backend returns verified entries only.
+export type Service = {
+  entry_id: string;
+  name: string;
+  type: ServiceType;
+  town: Town;
+  address: string | null; // null for shelters: the address is given by phone for safety
+  phone: string | null;
+  hours: string;
+  serves: string;
+  status: ServiceStatus;
+  verified_by: string;
+  last_verified: string; // ISO date, for example 2026-11-12
+  sample?: boolean; // true for demo entries that nobody has confirmed
+};
+
+export async function getServices(lang: "en" | "am"): Promise<Service[]> {
+  if (USE_MOCKS) return mockGetServices(lang);
+  const res = await fetch(`${API_BASE}/shelters?language=${lang}`);
+  if (!res.ok) throw new Error(`GET /shelters failed: ${res.status}`);
+  return (await res.json()).results;
+}
+
+// Logs an anonymous service-gap event: town, service type and reason only. No personal details.
+// Returns the next option to show her, or null when there is none.
+export async function reportReferralFailure(
+  service: Service,
+  reason: FailureReason,
+  lang: "en" | "am",
+): Promise<Service | null> {
+  if (USE_MOCKS) return mockReportFailure(service, lang);
+  const res = await fetch(`${API_BASE}/referral-failure`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ region: service.town, service_type: service.type, reason, language: lang }),
+  });
+  if (!res.ok) throw new Error(`POST /referral-failure failed: ${res.status}`);
+  return (await res.json()).next ?? null;
+}
+
+// ---- Consent and handoff: POST /consent, POST /handoff (PDR 6.2) ----
+
+export type ConsentField = "case_type" | "region" | "urgency" | "contact_method" | "help_wanted";
+export type SharedFields = Partial<Record<ConsentField, string>>;
+export type HandoffStatus = "sent" | "seen" | "accepted" | "declined" | "referred";
+export type Handoff = { consent_id: string; case_id: string; status: HandoffStatus };
+
+// Two steps on purpose: the consent record is written first, and a case can only be
+// created with a valid consent_id. Only the fields she ticked are sent.
+export async function shareWithVolunteer(sessionId: string | null, fields: SharedFields): Promise<Handoff> {
+  if (USE_MOCKS) return mockShare(fields);
+  const post = async (path: string, body: unknown) => {
+    const res = await fetch(`${API_BASE}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error(`POST ${path} failed: ${res.status}`);
+    return res.json();
+  };
+  const consent = await post("/consent", {
+    session_id: sessionId,
+    recipient_type: "legal_volunteer",
+    fields_shared: Object.keys(fields),
+  });
+  const handoff = await post("/handoff", { session_id: sessionId, consent_id: consent.consent_id, fields });
+  return { consent_id: consent.consent_id, case_id: handoff.case_id, status: handoff.status ?? "sent" };
+}
+
+// TODO(backend): these two endpoints are not in PDR section 9 yet. Agree the paths with the backend team.
+export async function getHandoffStatus(caseId: string): Promise<HandoffStatus> {
+  if (USE_MOCKS) return "sent";
+  const res = await fetch(`${API_BASE}/handoff/${encodeURIComponent(caseId)}/status`);
+  if (!res.ok) throw new Error(`GET handoff status failed: ${res.status}`);
+  return (await res.json()).status;
+}
+
+export async function revokeConsent(consentId: string): Promise<void> {
+  if (USE_MOCKS) return;
+  const res = await fetch(`${API_BASE}/consent/${encodeURIComponent(consentId)}/revoke`, { method: "POST" });
+  if (!res.ok) throw new Error(`POST consent revoke failed: ${res.status}`);
+}
+
+// ---- Delete now: POST /session/delete (used by Quick exit and "Delete everything now") ----
+// keepalive lets the request finish even while the page is being left.
+export function deleteSession(sessionId: string | null): void {
+  if (USE_MOCKS || !sessionId) return;
+  try {
+    void fetch(`${API_BASE}/session/delete`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session_id: sessionId }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    /* leaving the page must never be blocked by a network error */
+  }
+}
+
+// ---- Responder portal: GET /cases (role-based on the backend, PDR FR-10) ----
+
+export type CaseStatus = "waiting" | "accepted" | "referred" | "declined";
+
+// A consented case. It holds only the fields she approved: never a name, never chat text.
+export type Case = {
+  case_id: string;
+  level: DangerLevel;
+  status: CaseStatus;
+  created_at: string; // ISO time the case was created
+  shared: SharedFields;
+  consent: { consent_id: string; given_at: string; fields_shared: ConsentField[] };
+};
+
+export async function getCases(): Promise<Case[]> {
+  if (USE_MOCKS) return mockGetCases();
+  // TODO(backend): send the responder's login token once staff login exists.
+  const res = await fetch(`${API_BASE}/cases`);
+  if (!res.ok) throw new Error(`GET /cases failed: ${res.status}`);
+  return (await res.json()).cases;
 }

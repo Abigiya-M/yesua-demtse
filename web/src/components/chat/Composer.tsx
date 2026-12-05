@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { Send } from "lucide-react";
-import { useLanguage } from "@/i18n/LanguageProvider";
+import { useLanguage, type TextKey } from "@/i18n/LanguageProvider";
+import { useSettings } from "@/lib/settings";
 
 export default function Composer({ onSend, disabled }: { onSend: (text: string) => void; disabled: boolean }) {
   const { t } = useLanguage();
+  const { retentionHours } = useSettings();
   const [text, setText] = useState("");
 
   const submit = () => {
@@ -52,7 +54,7 @@ export default function Composer({ onSend, disabled }: { onSend: (text: string) 
             <Send size={18} aria-hidden="true" />
           </button>
         </form>
-        <p className="text-sm text-ink-soft">{t("chat_retention")}</p>
+        <p className="text-sm text-ink-soft">{t("chat_retention").replace("{time}", t(`retention_${retentionHours}` as TextKey))}</p>
       </div>
     </div>
   );

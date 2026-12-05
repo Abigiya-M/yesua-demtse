@@ -61,6 +61,14 @@ html[lang="am"] h3 {
   mask-composite: intersect;
 }
 
+/* Disguised mode: hide the app before it can paint (class set in the root layout). */
+html.dn-cover body {
+  background: #f8fafc;
+}
+html.dn-cover [data-app] {
+  display: none;
+}
+
 :focus-visible {
   outline: 3px solid var(--color-gold-light);
   outline-offset: 2px;
