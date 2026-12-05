@@ -1,6 +1,8 @@
 // All backend calls go through this file (PDR section 9).
 import {
   mockGetCase,
+  mockAdminLaws,
+  mockAdminServices,
   mockGetAuditLog,
   mockGetCases,
   mockGetHandoffStatus,
@@ -8,6 +10,8 @@ import {
   mockGetServices,
   mockReportFailure,
   mockRevoke,
+  mockSaveLaw,
+  mockSaveService,
   mockSendMessage,
   mockShare,
   mockUpdateCase,
@@ -273,3 +277,52 @@ export async function getAuditLog(): Promise<AuditEntry[]> {
   if (!res.ok) throw new Error(`GET /audit-log failed: ${res.status}`);
   return (await res.json()).entries;
 }
+
+// ---- Admin: service directory and law library (PDR 12.2) ----
+// TODO(backend): these admin endpoints are not in PDR section 9 yet. Agree the paths with the backend team.
+
+// Admin view of a directory entry. `verified` false means survivors never see it (PDR 11.3).
+export type AdminService = {
+  entry_id: string; // empty string for a new entry
+  name: string;
+  type: ServiceType;
+  town: Town;
+  phone: string;
+  hours: string;
+  serves: string;
+  status: ServiceStatus;
+  verified: boolean;
+  verified_by: string;
+  last_verified: string; // ISO date or ""
+};
+
+// One article per entry (PDR 11.2). `reviewed` false means it is never used in an answer.
+export type LawEntry = {
+  entry_id: string; // empty string for a new entry
+  law_name: string;
+  article: string;
+  version_date: string;
+  summary_en: string;
+  summary_am: string;
+  reviewed: boolean;
+  reviewer: string;
+  review_date: string; // ISO date or ""
+};
+
+async function adminRequest<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`${method} ${path} failed: ${res.status}`);
+  return res.json();
+}
+
+export const getAdminServices = (): Promise<AdminService[]> =>
+  USE_MOCKS ? mockAdminServices() : adminRequest("/admin/services");
+export const saveAdminService = (entry: AdminService): Promise<AdminService> =>
+  USE_MOCKS ? mockSaveService(entry) : adminRequest("/admin/services", entry.entry_id ? "PUT" : "POST", entry);
+export const getLawEntries = (): Promise<LawEntry[]> => (USE_MOCKS ? mockAdminLaws() : adminRequest("/admin/laws"));
+export const saveLawEntry = (entry: LawEntry): Promise<LawEntry> =>
+  USE_MOCKS ? mockSaveLaw(entry) : adminRequest("/admin/laws", entry.entry_id ? "PUT" : "POST", entry);

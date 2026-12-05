@@ -3,6 +3,7 @@
 // Replies here contain no laws, numbers or addresses on purpose: those must come
 // from the reviewed library through the API (PDR NFR-12).
 import type {
+  AdminService,
   AuditEntry,
   Case,
   CaseAction,
@@ -11,6 +12,7 @@ import type {
   Handoff,
   HandoffStatus,
   Insights,
+  LawEntry,
   MessageResponse,
   Service,
   SharedFields,
@@ -329,4 +331,55 @@ export async function mockGetAuditLog(): Promise<AuditEntry[]> {
     })),
   );
   return [...fromCases, ...mockRevoked].sort((a, b) => b.at.localeCompare(a.at));
+}
+
+// ---- Admin ----
+// SAMPLE entries only: no real service, phone number, law or article is listed here.
+let adminServices: AdminService[] = SAMPLE_SERVICES.map((s) => ({
+  entry_id: s.entry_id,
+  name: s.name.en,
+  type: s.type,
+  town: s.town,
+  phone: "",
+  hours: s.hours.en,
+  serves: s.serves.en,
+  status: s.status,
+  verified: false,
+  verified_by: "",
+  last_verified: "",
+}));
+
+let adminLaws: LawEntry[] = ["A", "B", "C"].map((letter, i) => ({
+  entry_id: `sample-law-${i + 1}`,
+  law_name: `Sample law ${letter} (not a real law)`,
+  article: "Article number goes here",
+  version_date: "",
+  summary_en: "",
+  summary_am: "",
+  reviewed: false,
+  reviewer: "",
+  review_date: "",
+}));
+
+const pause = () => new Promise((r) => setTimeout(r, 300));
+
+export async function mockAdminServices(): Promise<AdminService[]> {
+  await pause();
+  return adminServices.map((s) => ({ ...s }));
+}
+export async function mockSaveService(entry: AdminService): Promise<AdminService> {
+  await pause();
+  const saved = { ...entry, entry_id: entry.entry_id || `new-service-${crypto.randomUUID()}` };
+  adminServices = entry.entry_id ? adminServices.map((s) => (s.entry_id === saved.entry_id ? saved : s)) : [...adminServices, saved];
+  return { ...saved };
+}
+export async function mockAdminLaws(): Promise<LawEntry[]> {
+  await pause();
+  return adminLaws.map((l) => ({ ...l }));
+}
+export async function mockSaveLaw(entry: LawEntry): Promise<LawEntry> {
+  await pause();
+  const saved = { ...entry, entry_id: entry.entry_id || `new-law-${crypto.randomUUID()}` };
+  adminLaws = entry.entry_id ? adminLaws.map((l) => (l.entry_id === saved.entry_id ? saved : l)) : [...adminLaws, saved];
+  return { ...saved };
 }
