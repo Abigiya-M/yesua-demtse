@@ -54,7 +54,7 @@ export default function CaseDetailPage() {
       href="/staff/cases"
       className="inline-flex items-center gap-2 self-start text-[15px] font-semibold text-primary underline-offset-4 hover:underline"
     >
-      <ArrowLeft size={18} aria-hidden="true" />
+      <ArrowLeft size={20} aria-hidden="true" />
       {t("detail_back")}
     </Link>
   );
@@ -112,7 +112,7 @@ export default function CaseDetailPage() {
           <p className="text-ink-soft">{t("detail_only_consented")}</p>
         </div>
         <p className="flex items-center gap-2 rounded-lg border border-line bg-surface-card px-4 py-2.5 font-semibold text-ink tabular-nums">
-          <Clock size={18} aria-hidden="true" className="text-gold" />
+          <Clock size={20} aria-hidden="true" className="text-gold" />
           {t("detail_waiting")} {waited}
         </p>
       </section>
@@ -137,7 +137,7 @@ export default function CaseDetailPage() {
           <dl className="flex flex-col gap-3">
             <div>
               <dt className="text-sm font-semibold text-ink-soft">{t("detail_consent_id")}</dt>
-              <dd className="break-all font-mono text-sm text-ink">{c.consent.consent_id}</dd>
+              <dd className="break-all text-sm tabular-nums text-ink">{c.consent.consent_id}</dd>
             </div>
             <div>
               <dt className="text-sm font-semibold text-ink-soft">{t("detail_consent_time")}</dt>
@@ -149,7 +149,7 @@ export default function CaseDetailPage() {
             <ul className="flex flex-col gap-1.5">
               {CONSENT_FIELDS.filter((f) => c.consent.fields_shared.includes(f.field)).map((f) => (
                 <li key={f.field} className="flex items-center gap-2 text-ink">
-                  <CheckCircle2 size={18} aria-hidden="true" className="shrink-0 text-[#2e5a44]" />
+                  <CheckCircle2 size={20} aria-hidden="true" className="shrink-0 text-[#2e5a44]" />
                   {t(SUMMARY_LABEL[f.field])}
                 </li>
               ))}

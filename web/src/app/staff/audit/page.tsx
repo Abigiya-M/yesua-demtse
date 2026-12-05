@@ -76,7 +76,7 @@ export default function AuditLogPage() {
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="font-headline text-[2.25rem] font-semibold leading-tight text-ink">{t("audit_title")}</h1>
             <span className="inline-flex items-center gap-1.5 rounded border border-line bg-surface-low px-2.5 py-0.5 text-sm font-semibold text-ink-soft">
-              <Eye size={15} aria-hidden="true" />
+              <Eye size={16} aria-hidden="true" />
               {t("audit_readonly")}
             </span>
           </div>
@@ -88,7 +88,7 @@ export default function AuditLogPage() {
           disabled={shown.length === 0}
           className="inline-flex min-h-11 items-center gap-2 rounded border border-outline bg-surface-card px-4 text-[15px] font-semibold text-ink transition-colors hover:border-primary hover:text-primary disabled:opacity-50"
         >
-          <Download size={18} aria-hidden="true" />
+          <Download size={20} aria-hidden="true" />
           {t("audit_export")}
         </button>
       </div>
@@ -164,7 +164,7 @@ export default function AuditLogPage() {
                       {actionText(e.action)}
                     </span>
                   </td>
-                  <td className={`${td} break-all font-mono text-sm`}>{e.case_id}</td>
+                  <td className={`${td} break-all text-sm tabular-nums`}>{e.case_id}</td>
                 </tr>
               ))}
             </tbody>
