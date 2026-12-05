@@ -95,6 +95,96 @@ html[lang="am"] h3 {
   }
 }
 
+/* Reading progress: a thin line under the safety bar, tied to how far the page is scrolled. */
+.scroll-progress {
+  position: fixed;
+  inset: 3rem 0 auto 0;
+  z-index: 45;
+  height: 3px;
+  background: var(--color-primary);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+@keyframes progress-grow {
+  to {
+    transform: scaleX(1);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: progress-grow linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+/* Soft glow that follows the cursor over a card. --mx and --my are set from lib/pointer.ts. */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(150, 52, 38, 0.12), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+  pointer-events: none;
+}
+.spotlight:hover::before {
+  opacity: 1;
+}
+
+/* A frame that leans toward the cursor. --rx and --ry are set from lib/pointer.ts. */
+.tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition:
+    transform 0.35s ease-out,
+    box-shadow 0.35s ease-out;
+  will-change: transform;
+}
+
+/* Hand-drawn line that draws itself under a word. */
+@keyframes draw-line {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.draw-underline path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw-line 0.9s 0.75s ease-out forwards;
+}
+
+/* Slow drifting patches of colour, and a gentle pulse on the small dot. */
+@keyframes float-a {
+  to {
+    transform: translate(40px, 30px) scale(1.08);
+  }
+}
+@keyframes float-b {
+  to {
+    transform: translate(-50px, -24px) scale(1.1);
+  }
+}
+@keyframes pulse-soft {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+.float-slow {
+  animation: float-a 16s ease-in-out infinite alternate;
+}
+.float-slower {
+  animation: float-b 22s ease-in-out infinite alternate;
+}
+.pulse-dot {
+  animation: pulse-soft 2.6s ease-in-out infinite;
+}
+
 /* Underline that grows from the left on hover and keyboard focus. */
 .link-grow {
   background: linear-gradient(currentColor, currentColor) left bottom / 0 1.5px no-repeat;
@@ -130,5 +220,11 @@ html.dn-cover [data-app] {
   *::after {
     transition-duration: 0.01ms !important;
     animation: none !important; /* no entrance, scroll or drift motion at all */
+  }
+  .draw-underline path {
+    stroke-dashoffset: 0; /* show the line at once */
+  }
+  .tilt {
+    transform: none;
   }
 }
