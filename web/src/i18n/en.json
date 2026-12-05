@@ -381,7 +381,5 @@
   "carousel_pause": "Pause the moving cards",
   "carousel_play": "Start the moving cards",
   "help_hint": "The cards move slowly. Use the arrows or the pause button to control them.",
-  "safety_hint": "Tap a card to turn it over.",
-  "safety_flip": "Turn over",
-  "safety_back": "Turn back"
+  "safety_hint": "Tap a card to turn it over."
 }
