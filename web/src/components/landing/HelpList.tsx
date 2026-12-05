@@ -16,13 +16,14 @@ import {
 } from "lucide-react";
 import { useLanguage, type TextKey } from "@/i18n/LanguageProvider";
 
-// The five actions of the Start screen (PDR 12.1), in the PDR order. Each card has its own colour.
+// The five actions of the Start screen (PDR 12.1), in the PDR order. Each card has its own colour,
+// all taken from the site palette: terracotta, gold, espresso, dusty rose and deep wine.
 const ITEMS: { href: string; icon: LucideIcon; title: TextKey; text: TextKey; color: string }[] = [
-  { href: "/help", icon: Phone, title: "help_1_title", text: "help_1_text", color: "from-[#a53c2c] to-[#7a2a1e]" },
-  { href: "/rights", icon: Scale, title: "help_2_title", text: "help_2_text", color: "from-[#8a6a2c] to-[#5f4718]" },
-  { href: "/shelter", icon: House, title: "help_3_title", text: "help_3_text", color: "from-[#3c6f55] to-[#234636]" },
-  { href: "/volunteer", icon: HandHeart, title: "help_4_title", text: "help_4_text", color: "from-[#6d4a70] to-[#47304a]" },
-  { href: "/chat", icon: UsersRound, title: "help_5_title", text: "help_5_text", color: "from-[#9a5a44] to-[#6a3a2a]" },
+  { href: "/help", icon: Phone, title: "help_1_title", text: "help_1_text", color: "from-primary-hover to-primary" },
+  { href: "/rights", icon: Scale, title: "help_2_title", text: "help_2_text", color: "from-gold to-[#54411a]" },
+  { href: "/shelter", icon: House, title: "help_3_title", text: "help_3_text", color: "from-ink-soft to-ink" },
+  { href: "/volunteer", icon: HandHeart, title: "help_4_title", text: "help_4_text", color: "from-[#a16a5a] to-[#77473a]" },
+  { href: "/chat", icon: UsersRound, title: "help_5_title", text: "help_5_text", color: "from-[#7a2a1e] to-[#370e00]" },
 ];
 
 const COPIES = 3; // the set is repeated so the row never runs out, even on very wide screens
