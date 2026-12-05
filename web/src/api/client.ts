@@ -3,6 +3,7 @@ import {
   mockGetCase,
   mockGetCases,
   mockGetHandoffStatus,
+  mockGetInsights,
   mockGetServices,
   mockReportFailure,
   mockRevoke,
@@ -213,4 +214,42 @@ export async function updateCase(caseId: string, action: CaseAction, note = ""):
   });
   if (!res.ok) throw new Error(`PATCH /cases/{id} failed: ${res.status}`);
   return res.json();
+}
+
+// ---- Dashboard: GET /insights (aggregated counts only, PDR FR-15) ----
+
+export type InsightRegion = "addis_ababa" | "oromia" | "amhara" | "sidama" | "tigray";
+export type InsightCaseType = "domestic_violence" | "sexual_violence" | "sextortion" | "other";
+
+export type Insights = {
+  synthetic: boolean;
+  min_group: number;
+  kpis: { cases: number; median_minutes_to_referral: number; failed_referral_share: number };
+  by_region_type: { region: InsightRegion; case_type: InsightCaseType; count: number }[];
+  failed_by_region: { region: InsightRegion; referrals: number; failed: number }[];
+  referral_gaps: { region: InsightRegion; service_type: ServiceType; reason: FailureReason; count: number }[];
+  legal_gap_flags: { flag_id: string; note: string; count: number }[];
+};
+
+export const MIN_GROUP = 5;
+
+// Second guard (PDR NFR-08). The backend already drops small groups; the page never trusts that.
+// A count under the minimum is removed here so it can never reach the screen.
+export function applyMinGroup(data: Insights): Insights {
+  const min = Math.max(MIN_GROUP, data.min_group || 0);
+  return {
+    ...data,
+    min_group: min,
+    by_region_type: data.by_region_type.filter((r) => r.count >= min),
+    failed_by_region: data.failed_by_region.filter((r) => r.failed >= min && r.referrals >= min),
+    referral_gaps: data.referral_gaps.filter((r) => r.count >= min),
+    legal_gap_flags: data.legal_gap_flags.filter((r) => r.count >= min),
+  };
+}
+
+export async function getInsights(lang: "en" | "am"): Promise<Insights> {
+  if (USE_MOCKS) return applyMinGroup(await mockGetInsights(lang));
+  const res = await fetch(`${API_BASE}/insights?language=${lang}`);
+  if (!res.ok) throw new Error(`GET /insights failed: ${res.status}`);
+  return applyMinGroup(await res.json());
 }
