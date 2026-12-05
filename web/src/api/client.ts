@@ -1,6 +1,7 @@
 // All backend calls go through this file (PDR section 9).
 import {
   mockGetCase,
+  mockGetAuditLog,
   mockGetCases,
   mockGetHandoffStatus,
   mockGetInsights,
@@ -252,4 +253,23 @@ export async function getInsights(lang: "en" | "am"): Promise<Insights> {
   const res = await fetch(`${API_BASE}/insights?language=${lang}`);
   if (!res.ok) throw new Error(`GET /insights failed: ${res.status}`);
   return applyMinGroup(await res.json());
+}
+
+// ---- Audit log (PDR NFR-06, NFR-07): read-only ----
+
+export type AuditAction = "viewed" | "accepted" | "declined" | "referred" | "consent_given" | "consent_revoked";
+export type AuditEntry = {
+  log_id: string;
+  at: string;
+  actor: string | null; // staff member, or null when the survivor did it herself
+  action: AuditAction;
+  case_id: string;
+};
+
+// TODO(backend): this endpoint is not in PDR section 9 yet. Agree the path with the backend team.
+export async function getAuditLog(): Promise<AuditEntry[]> {
+  if (USE_MOCKS) return mockGetAuditLog();
+  const res = await fetch(`${API_BASE}/audit-log`);
+  if (!res.ok) throw new Error(`GET /audit-log failed: ${res.status}`);
+  return (await res.json()).entries;
 }

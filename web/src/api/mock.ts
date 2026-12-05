@@ -3,6 +3,7 @@
 // Replies here contain no laws, numbers or addresses on purpose: those must come
 // from the reviewed library through the API (PDR NFR-12).
 import type {
+  AuditEntry,
   Case,
   CaseAction,
   ConsentField,
@@ -161,10 +162,12 @@ let mockCases: Case[] = [
 // Keeps demo cases in step between tabs of the same browser (a survivor tab and a staff tab).
 // Nothing is written to storage: the message only reaches tabs that are open right now.
 const demoChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("dn_demo") : null;
+let mockRevoked: AuditEntry[] = [];
 demoChannel?.addEventListener("message", (e) => {
   if (Array.isArray(e.data?.cases)) mockCases = e.data.cases as Case[];
+  if (Array.isArray(e.data?.revoked)) mockRevoked = e.data.revoked as AuditEntry[];
 });
-const syncTabs = () => demoChannel?.postMessage({ cases: mockCases });
+const syncTabs = () => demoChannel?.postMessage({ cases: mockCases, revoked: mockRevoked });
 
 export async function mockShare(fields: SharedFields): Promise<Handoff> {
   await new Promise((r) => setTimeout(r, 500));
@@ -229,6 +232,13 @@ export async function mockGetHandoffStatus(caseId: string): Promise<HandoffStatu
 
 // Withdrawing consent removes the case from the responder queue.
 export async function mockRevoke(consentId: string): Promise<void> {
+  const gone = mockCases.find((c) => c.consent.consent_id === consentId);
+  if (gone) {
+    mockRevoked = [
+      ...mockRevoked,
+      { log_id: `${gone.case_id}-revoked`, at: new Date().toISOString(), actor: null, action: "consent_revoked", case_id: gone.case_id },
+    ];
+  }
   mockCases = mockCases.filter((c) => c.consent.consent_id !== consentId);
   syncTabs();
 }
@@ -302,4 +312,21 @@ export async function mockGetInsights(lang: "en" | "am"): Promise<Insights> {
       { flag_id: "demo-flag-4", count: 2, note: flag("Hidden sample flag.", "የተደበቀ ናሙና።") }, // under 5: hidden
     ],
   };
+}
+
+// ---- Audit log ----
+// Built from what really happened to the demo cases, so actions taken in the demo show up here.
+// Staff names are placeholders: no real person or partner organisation is named.
+export async function mockGetAuditLog(): Promise<AuditEntry[]> {
+  await new Promise((r) => setTimeout(r, 300));
+  const fromCases = mockCases.flatMap((c, n) =>
+    c.activity.map((a, i): AuditEntry => ({
+      log_id: `${c.case_id}-${i}`,
+      at: a.at,
+      actor: a.action === "consent_given" ? null : `Demo responder ${(n % 2) + 1}`,
+      action: a.action,
+      case_id: c.case_id,
+    })),
+  );
+  return [...fromCases, ...mockRevoked].sort((a, b) => b.at.localeCompare(a.at));
 }
