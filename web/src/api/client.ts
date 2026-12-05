@@ -1,5 +1,5 @@
 // All backend calls go through this file (PDR section 9).
-import { mockSendMessage } from "./mock";
+import { mockGetServices, mockReportFailure, mockSendMessage } from "./mock";
 
 // Set NEXT_PUBLIC_API_BASE (for example http://localhost:8000) to use the real backend.
 // When it is empty the app uses built-in mock replies.
@@ -39,4 +39,51 @@ export async function sendMessage(
   });
   if (!res.ok) throw new Error(`POST /message failed: ${res.status}`);
   return res.json();
+}
+
+// ---- Services directory: GET /shelters and POST /referral-failure ----
+
+export type ServiceType = "shelter" | "one_stop_center" | "police_gender_desk" | "health_facility" | "hotline";
+export type ServiceStatus = "open" | "full" | "unknown";
+export type Town = "addis_ababa" | "adama";
+export type FailureReason = "full" | "closed" | "no_answer" | "too_far";
+
+// One verified directory entry (PDR 11.3). The backend returns verified entries only.
+export type Service = {
+  entry_id: string;
+  name: string;
+  type: ServiceType;
+  town: Town;
+  address: string | null; // null for shelters: the address is given by phone for safety
+  phone: string | null;
+  hours: string;
+  serves: string;
+  status: ServiceStatus;
+  verified_by: string;
+  last_verified: string; // ISO date, for example 2026-11-12
+  sample?: boolean; // true for demo entries that nobody has confirmed
+};
+
+export async function getServices(lang: "en" | "am"): Promise<Service[]> {
+  if (USE_MOCKS) return mockGetServices(lang);
+  const res = await fetch(`${API_BASE}/shelters?language=${lang}`);
+  if (!res.ok) throw new Error(`GET /shelters failed: ${res.status}`);
+  return (await res.json()).results;
+}
+
+// Logs an anonymous service-gap event: town, service type and reason only. No personal details.
+// Returns the next option to show her, or null when there is none.
+export async function reportReferralFailure(
+  service: Service,
+  reason: FailureReason,
+  lang: "en" | "am",
+): Promise<Service | null> {
+  if (USE_MOCKS) return mockReportFailure(service, lang);
+  const res = await fetch(`${API_BASE}/referral-failure`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ region: service.town, service_type: service.type, reason, language: lang }),
+  });
+  if (!res.ok) throw new Error(`POST /referral-failure failed: ${res.status}`);
+  return (await res.json()).next ?? null;
 }
