@@ -14,6 +14,8 @@ import type {
   Insights,
   LawEntry,
   MessageResponse,
+  RightsAnswer,
+  RightsTopic,
   Service,
   SharedFields,
 } from "./client";
@@ -382,4 +384,32 @@ export async function mockSaveLaw(entry: LawEntry): Promise<LawEntry> {
   const saved = { ...entry, entry_id: entry.entry_id || `new-law-${crypto.randomUUID()}` };
   adminLaws = entry.entry_id ? adminLaws.map((l) => (l.entry_id === saved.entry_id ? saved : l)) : [...adminLaws, saved];
   return { ...saved };
+}
+
+// ---- Know my rights ----
+// MOCK ONLY. This is placeholder wording, NOT legal information: it names no real law or article.
+// Real answers come from the backend, built only from law entries a lawyer has reviewed (PDR NFR-12).
+// "Something else" (or no topic) returns the not-found state so that path can be shown too.
+export async function mockGetRights(topic: RightsTopic | null, lang: "en" | "am"): Promise<RightsAnswer> {
+  await new Promise((r) => setTimeout(r, 500));
+  if (!topic || topic === "other") return { found: false, is_crime: "", rights: [], next_steps: [], sources: [] };
+  const en = lang === "en";
+  return {
+    found: true,
+    sample: true,
+    is_crime: en
+      ? "Sample text: a plain answer about whether this is a crime will appear here."
+      : "ናሙና ጽሑፍ፦ ይህ ወንጀል መሆን አለመሆኑን የሚገልጽ ቀላል መልስ እዚህ ይታያል።",
+    rights: en
+      ? ["Sample text: your first right will be listed here.", "Sample text: your second right will be listed here."]
+      : ["ናሙና ጽሑፍ፦ የመጀመሪያው መብትሽ እዚህ ይዘረዘራል።", "ናሙና ጽሑፍ፦ ሁለተኛው መብትሽ እዚህ ይዘረዘራል።"],
+    next_steps: en
+      ? ["Sample text: the first possible step will be described here.", "Sample text: the second possible step will be described here."]
+      : ["ናሙና ጽሑፍ፦ የመጀመሪያው ሊወሰድ የሚችል እርምጃ እዚህ ይገለጻል።", "ናሙና ጽሑፍ፦ ሁለተኛው ሊወሰድ የሚችል እርምጃ እዚህ ይገለጻል።"],
+    sources: [
+      en
+        ? { title: "Sample source (not a real law)", article: "article number shown here", date: "version date shown here" }
+        : { title: "ናሙና ምንጭ (እውነተኛ ሕግ አይደለም)", article: "የአንቀጽ ቁጥር እዚህ ይታያል", date: "የወጣበት ቀን እዚህ ይታያል" },
+    ],
+  };
 }

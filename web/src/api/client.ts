@@ -7,6 +7,7 @@ import {
   mockGetCases,
   mockGetHandoffStatus,
   mockGetInsights,
+  mockGetRights,
   mockGetServices,
   mockReportFailure,
   mockRevoke,
@@ -326,3 +327,24 @@ export const saveAdminService = (entry: AdminService): Promise<AdminService> =>
 export const getLawEntries = (): Promise<LawEntry[]> => (USE_MOCKS ? mockAdminLaws() : adminRequest("/admin/laws"));
 export const saveLawEntry = (entry: LawEntry): Promise<LawEntry> =>
   USE_MOCKS ? mockSaveLaw(entry) : adminRequest("/admin/laws", entry.entry_id ? "PUT" : "POST", entry);
+
+// ---- Know my rights: GET /rights (PDR FR-05, FR-06) ----
+
+export type RightsTopic = "sexual_violence" | "domestic_violence" | "sextortion" | "other";
+export type RightsAnswer = {
+  found: boolean; // false: no clear provision. The backend logs a legal gap flag.
+  is_crime: string;
+  rights: string[];
+  next_steps: string[];
+  sources: Source[]; // every answer must name its law, article and version date
+  sample?: boolean; // true for demo answers that are not real legal information
+};
+
+export async function getRights(topic: RightsTopic | null, text: string, lang: "en" | "am"): Promise<RightsAnswer> {
+  if (USE_MOCKS) return mockGetRights(topic, lang);
+  const query = new URLSearchParams({ language: lang, text });
+  if (topic) query.set("case_type", topic);
+  const res = await fetch(`${API_BASE}/rights?${query}`);
+  if (!res.ok) throw new Error(`GET /rights failed: ${res.status}`);
+  return res.json();
+}
