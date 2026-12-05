@@ -358,5 +358,20 @@
   "law_form_add": "Add a law entry",
   "law_form_edit": "Edit law entry",
   "law_save": "Save law entry",
-  "required_fields": "Please fill in the name fields first."
+  "required_fields": "Please fill in the name fields first.",
+  "rights_title": "Know my rights",
+  "rights_intro": "Choose what it is about, or describe it in your own words. We show what the law says and where it comes from.",
+  "rights_topic": "What is it about?",
+  "rights_describe": "Describe what happened (you can leave this empty)",
+  "rights_describe_hint": "Do not write your name or anyone's phone number.",
+  "rights_submit": "See my rights",
+  "rights_need_input": "Choose a topic or write a few words first.",
+  "rights_error": "We could not load an answer. Please try again, or call one of the numbers at the top of the page.",
+  "rights_is_crime": "Is this a crime?",
+  "rights_your_rights": "Your rights",
+  "rights_next": "What can happen next",
+  "rights_sources": "Where this comes from",
+  "rights_not_found_title": "We could not find a clear law for this.",
+  "rights_not_found_text": "We do not want to guess. Your question was noted, with no personal details, so that the gap can be reviewed. Would you like to talk to a person?",
+  "rights_sample": "Sample answer for demonstration. It is not real legal information. Real answers appear only after a lawyer has reviewed the law library."
 }
