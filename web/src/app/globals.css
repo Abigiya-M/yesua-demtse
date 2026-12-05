@@ -63,6 +63,49 @@ html[lang="am"] h3 {
   );
   border-top: 1px solid #30231f;
   border-bottom: 1px solid #30231f;
+  animation: tibeb-drift 28s linear infinite; /* a slow weave: one pattern repeat is 28px */
+}
+
+/* ---- Motion: soft and slow on purpose. This page must stay calm. ---- */
+@keyframes tibeb-drift {
+  to {
+    background-position: 28px 0;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* Hero entrance: each piece rises in turn. Set the order with --i. */
+.rise-in {
+  animation: rise-in 0.7s cubic-bezier(0.2, 0, 0, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+/* Sections fade up as they scroll into view. Only where the browser can tie an
+   animation to scrolling; everywhere else the content is simply visible. */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: rise-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 40%;
+  }
+}
+
+/* Underline that grows from the left on hover and keyboard focus. */
+.link-grow {
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 1.5px no-repeat;
+  padding-bottom: 3px;
+  transition:
+    background-size 0.25s ease-out,
+    color 0.18s ease-out;
+}
+.link-grow:hover,
+.link-grow:focus-visible {
+  background-size: 100% 1.5px;
 }
 
 /* Disguised mode: hide the app before it can paint (class set in the root layout). */
@@ -86,6 +129,6 @@ html.dn-cover [data-app] {
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+    animation: none !important; /* no entrance, scroll or drift motion at all */
   }
 }
