@@ -43,14 +43,14 @@ export default function SafetyCards() {
                   {/* Front: icon and title, centred, with a tinted corner */}
                   <div
                     aria-hidden={flipped[i]}
-                    className="flip-face flex flex-col items-center justify-center gap-5 overflow-hidden rounded-3xl border border-line bg-white px-6 text-center shadow-[0_14px_34px_-18px_rgba(48,35,31,0.35)]"
+                    className="flip-face flex flex-col items-center justify-center gap-5 overflow-hidden rounded-3xl border border-line bg-surface-card px-6 text-center shadow-[0_14px_34px_-18px_rgba(48,35,31,0.35)]"
                   >
                     <span
                       aria-hidden="true"
                       className="absolute -bottom-10 -right-10 h-36 w-36 rounded-full bg-[color-mix(in_srgb,var(--c)_14%,white)]"
                     />
                     <span className="relative flex h-24 w-24 items-center justify-center rounded-3xl bg-[color-mix(in_srgb,var(--c)_12%,white)] text-[var(--c)]">
-                      <c.icon size={46} aria-hidden="true" />
+                      <c.icon size={40} aria-hidden="true" />
                     </span>
                     <span className="relative font-headline text-2xl font-semibold leading-tight text-balance text-[var(--c)] lg:text-[1.75rem]">{t(c.title)}</span>
                   </div>
@@ -60,7 +60,7 @@ export default function SafetyCards() {
                     aria-hidden={!flipped[i]}
                     className="flip-face flip-back flex flex-col items-center justify-center gap-4 rounded-3xl bg-[var(--c)] px-5 text-center lg:gap-5 lg:px-7 text-on-primary shadow-[0_24px_44px_-18px_rgba(48,35,31,0.55)]"
                   >
-                    <c.icon size={38} aria-hidden="true" className="opacity-80" />
+                    <c.icon size={40} aria-hidden="true" className="opacity-80" />
                     <span className="text-base font-semibold leading-relaxed text-pretty lg:text-lg">{t(c.text)}</span>
                   </div>
                 </div>
@@ -71,7 +71,7 @@ export default function SafetyCards() {
 
         {/* Honest limit: the PDR says never promise perfect anonymity. */}
         <p className="reveal mx-auto flex max-w-5xl items-start gap-2.5 rounded-xl border border-line bg-surface px-4 py-3 text-[15px] text-ink-soft">
-          <Info size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-gold" />
+          <Info size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-gold" />
           <span>{t("safety_limit")}</span>
         </p>
       </div>

@@ -171,22 +171,22 @@ export default function HelpList() {
             aria-hidden={item.copy ? true : undefined}
             tabIndex={item.copy ? -1 : undefined}
             onFocus={() => centre(i)}
-            className={`group flex h-[21rem] shrink-0 flex-col justify-between rounded-3xl bg-linear-to-br p-5 text-on-primary shadow-[0_24px_44px_-20px_rgba(48,35,31,0.55)] ring-1 ring-white/10 lg:h-[22rem] ${item.color} ${
+            className={`group flex h-[21rem] shrink-0 flex-col justify-between rounded-3xl bg-linear-to-br p-5 text-on-primary shadow-[0_24px_44px_-20px_rgba(48,35,31,0.55)] ring-1 ring-on-primary/10 lg:h-[22rem] ${item.color} ${
               ready ? "absolute left-1/2 top-1/2 -mt-[10.5rem] will-change-transform lg:-mt-44" : "w-64"
             }`}
           >
             <div className="flex items-start justify-between">
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-[-8deg]">
-                <item.icon size={22} aria-hidden="true" />
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-on-primary/15 ring-1 ring-on-primary/25 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-[-8deg]">
+                <item.icon size={20} aria-hidden="true" />
               </span>
-              <span aria-hidden="true" className="font-headline text-3xl font-semibold text-white/45 tabular-nums">
+              <span aria-hidden="true" className="font-headline text-3xl font-semibold text-on-primary/45 tabular-nums">
                 {String(item.n + 1).padStart(2, "0")}
               </span>
             </div>
             <div className="flex flex-col gap-3">
               <h3 className="font-headline text-2xl font-semibold leading-[1.1]">{t(item.title)}</h3>
-              <p className="text-sm leading-snug text-white/85">{t(item.text)}</p>
-              <span className="mt-1 inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold ring-1 ring-white/25 transition-colors duration-200 group-hover:bg-on-primary group-hover:text-primary">
+              <p className="text-sm leading-snug text-on-primary/85">{t(item.text)}</p>
+              <span className="mt-1 inline-flex w-fit items-center gap-2 rounded-full bg-on-primary/15 px-4 py-2 text-sm font-semibold ring-1 ring-on-primary/25 transition-colors duration-200 group-hover:bg-on-primary group-hover:text-primary">
                 {t("open")}
                 <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1" />
               </span>
@@ -198,7 +198,7 @@ export default function HelpList() {
       {ready && (
         <div className="mt-2 flex items-center justify-center gap-3">
           <button type="button" aria-label={t("carousel_prev")} onClick={() => nudge(1)} className={round}>
-            <ArrowLeft size={18} aria-hidden="true" />
+            <ArrowLeft size={20} aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -207,10 +207,10 @@ export default function HelpList() {
             onClick={() => setPaused((p) => !p)}
             className={round}
           >
-            {paused ? <Play size={18} aria-hidden="true" /> : <Pause size={18} aria-hidden="true" />}
+            {paused ? <Play size={20} aria-hidden="true" /> : <Pause size={20} aria-hidden="true" />}
           </button>
           <button type="button" aria-label={t("carousel_next")} onClick={() => nudge(-1)} className={round}>
-            <ArrowRight size={18} aria-hidden="true" />
+            <ArrowRight size={20} aria-hidden="true" />
           </button>
         </div>
       )}

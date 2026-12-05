@@ -36,11 +36,11 @@ export default function FinalCta() {
       <div className="reveal mx-auto grid max-w-[88rem] grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10">
         <div className="flex gap-4 lg:col-span-4">
           <span aria-hidden="true" className="font-headline text-7xl leading-none text-[#f3d9a4]/80">“</span>
-          <p className="font-script text-[2.4rem] leading-[1.15] lg:text-5xl">
+          <p className="font-headline text-[2.1rem] font-medium italic leading-[1.15] lg:text-[2.75rem]">
             {t("cta_quote_1")}
             <br />
             {t("cta_quote_2")}
-            <Heart size={22} aria-hidden="true" className="ml-2 inline-block text-[#f3d9a4]" />
+            <Heart size={20} aria-hidden="true" className="ml-2 inline-block text-[#f3d9a4]" />
           </p>
         </div>
 
@@ -55,16 +55,16 @@ export default function FinalCta() {
           <div className="flex w-full flex-col gap-3 pt-2 sm:w-auto sm:flex-row sm:gap-3.5">
             <Link
               href="/help"
-              className={`inline-flex min-h-13 items-center justify-center rounded-full bg-on-primary px-7 font-semibold text-primary shadow-[0_14px_30px_-10px_rgba(0,0,0,0.45)] hover:bg-cream ${lift}`}
+              className={`inline-flex min-h-13 items-center justify-center rounded-full bg-on-primary px-7 font-semibold text-primary shadow-[0_14px_30px_-10px_rgba(34,34,38,0.27)] hover:bg-cream ${lift}`}
             >
               {t("get_help_now")}
             </Link>
             <Link
               href="/chat"
-              className={`group inline-flex min-h-13 items-center justify-center gap-2 rounded-full border border-on-primary/70 px-7 font-semibold text-on-primary hover:bg-white/15 ${lift}`}
+              className={`group inline-flex min-h-13 items-center justify-center gap-2 rounded-full border border-on-primary/70 px-7 font-semibold text-on-primary hover:bg-on-primary/15 ${lift}`}
             >
               {t("talk_to_us")}
-              <ArrowRight size={18} aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1" />
+              <ArrowRight size={20} aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1" />
             </Link>
           </div>
         </div>

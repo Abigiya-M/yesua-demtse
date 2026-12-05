@@ -75,7 +75,7 @@ export default function SafetyCheck() {
                 className="flex min-h-14 items-center justify-between rounded-md border border-outline bg-surface px-5 text-left text-lg font-semibold text-ink transition-colors hover:border-primary hover:bg-surface-low hover:text-primary"
               >
                 {t(o.label)}
-                <ArrowRight size={18} aria-hidden="true" />
+                <ArrowRight size={20} aria-hidden="true" />
               </button>
             ))}
           </div>

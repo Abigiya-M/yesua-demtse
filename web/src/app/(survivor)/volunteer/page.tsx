@@ -42,7 +42,7 @@ export default function LegalVolunteerPage() {
       href="/"
       className="inline-flex min-h-11 items-center gap-2 self-start text-[15px] font-semibold text-primary underline-offset-4 hover:underline"
     >
-      <ArrowLeft size={18} aria-hidden="true" />
+      <ArrowLeft size={20} aria-hidden="true" />
       {t("back")}
     </Link>
   );
@@ -67,7 +67,7 @@ export default function LegalVolunteerPage() {
             <ConsentList state={consent} onChange={setConsent} />
 
             <aside className="flex items-start gap-3 rounded-lg border border-line bg-surface-low p-4 text-ink">
-              <ShieldCheck size={22} aria-hidden="true" className="mt-0.5 shrink-0 text-gold" />
+              <ShieldCheck size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-gold" />
               <p>{t("consent_who")}</p>
             </aside>
 

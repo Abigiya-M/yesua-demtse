@@ -37,7 +37,7 @@ export default function StaffLoginPage() {
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-4 py-10">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 text-ink">
-          <Logo size={28} className="text-primary" />
+          <Logo size={24} className="text-primary" />
           <span className="font-headline text-2xl font-semibold tracking-wide">{t("brand")}</span>
         </div>
         <LanguageSwitch />

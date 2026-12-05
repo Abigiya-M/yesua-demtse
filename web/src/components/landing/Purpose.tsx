@@ -26,9 +26,9 @@ export default function Purpose() {
 
         <div className="reveal pb-14 pt-3 md:col-span-7 md:py-12">
           <div className="relative mx-auto max-w-[32rem] md:mx-0 md:-ml-2 lg:max-w-[38rem]">
-            <div className="blob flex flex-col items-center gap-4 border-2 border-primary/60 bg-surface-card px-9 py-14 text-center shadow-[0_22px_50px_-22px_rgba(150,52,38,0.4)] sm:px-14 sm:py-16 lg:px-20 lg:py-20">
+            <div className="blob flex flex-col items-center gap-4 border-2 border-primary/60 bg-surface-card px-9 py-14 text-center shadow-[0_22px_50px_-22px_rgba(34,34,38,0.22)] sm:px-14 sm:py-16 lg:px-20 lg:py-20">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
-                <Heart size={12} aria-hidden="true" className="fill-current" />
+                <Heart size={16} aria-hidden="true" />
                 {t("purpose_eyebrow")}
               </span>
               <h2 className="font-headline text-[1.7rem] font-semibold leading-[1.14] text-balance text-ink lg:text-[2.4rem]">

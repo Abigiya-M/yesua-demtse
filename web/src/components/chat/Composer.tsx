@@ -67,7 +67,7 @@ export default function Composer({ onSend, disabled }: { onSend: (text: string) 
             aria-label={t("chat_send")}
             className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-on-primary transition-all duration-200 ${
               canSend
-                ? "bg-primary shadow-[0_8px_18px_-6px_rgba(150,52,38,0.55)] hover:-translate-y-0.5 hover:bg-primary-hover active:scale-90"
+                ? "bg-primary shadow-[0_8px_18px_-6px_rgba(34,34,38,0.3)] hover:-translate-y-0.5 hover:bg-primary-hover active:scale-90"
                 : "bg-primary/40"
             }`}
           >
