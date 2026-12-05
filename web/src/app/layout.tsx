@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter, Noto_Sans_Ethiopic } from "next/font/google";
+import { LanguageProvider } from "@/i18n/LanguageProvider";
 import "./globals.css";
 
 // Fonts are downloaded at build time and served from our own site.
@@ -31,7 +32,9 @@ export const viewport: Viewport = { themeColor: "#f5f0e7" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${cormorant.variable} ${inter.variable} ${ethiopic.variable}`}>
-      <body>{children}</body>
+      <body>
+        <LanguageProvider>{children}</LanguageProvider>
+      </body>
     </html>
   );
 }
