@@ -10,15 +10,15 @@ const OPTIONS: { code: Lang; label: string }[] = [
 export default function LanguageSwitch({ tone = "light" }: { tone?: "light" | "dark" }) {
   const { lang, setLang, t } = useLanguage();
   const frame =
-    tone === "dark" ? "border-ink-soft bg-ink" : "border-line bg-surface-card";
+    tone === "dark" ? "border-ink-soft bg-ink" : "border-line bg-surface-low";
   const idle =
-    tone === "dark" ? "text-cream hover:text-on-primary" : "text-ink hover:text-primary";
+    tone === "dark" ? "text-cream hover:text-on-primary" : "text-ink-soft hover:text-primary";
 
   return (
     <div
       role="group"
       aria-label={t("language_label")}
-      className={`inline-flex items-center rounded border p-0.5 ${frame}`}
+      className={`inline-flex items-center rounded-full border p-0.5 ${frame}`}
     >
       {OPTIONS.map((o) => (
         <button
@@ -27,7 +27,7 @@ export default function LanguageSwitch({ tone = "light" }: { tone?: "light" | "d
           lang={o.code}
           aria-pressed={lang === o.code}
           onClick={() => setLang(o.code)}
-          className={`min-h-9 rounded-sm px-3 text-sm font-medium transition-colors ${
+          className={`min-h-9 rounded-full px-3.5 text-sm font-medium transition-colors ${
             lang === o.code ? "bg-primary text-on-primary" : idle
           }`}
         >
