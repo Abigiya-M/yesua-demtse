@@ -2,7 +2,17 @@
 // In the real product the backend's danger rules decide the level, never this file.
 // Replies here contain no laws, numbers or addresses on purpose: those must come
 // from the reviewed library through the API (PDR NFR-12).
-import type { Case, ConsentField, DangerLevel, Handoff, MessageResponse, Service, SharedFields } from "./client";
+import type {
+  Case,
+  CaseAction,
+  ConsentField,
+  DangerLevel,
+  Handoff,
+  HandoffStatus,
+  MessageResponse,
+  Service,
+  SharedFields,
+} from "./client";
 
 const DANGER_WORDS = [
   "danger", "scared", "afraid", "kill", "weapon", "right now", "hurt me",
@@ -130,6 +140,10 @@ function syntheticCase(n: number, level: DangerLevel, status: Case["status"], wa
     created_at: at,
     shared,
     consent: { consent_id: `demo-consent-${n}`, given_at: at, fields_shared: Object.keys(shared) as ConsentField[] },
+    activity: [
+      { at, action: "consent_given" },
+      ...(status === "waiting" ? [] : [{ at: minutesAgo(Math.floor(waited / 2)), action: status } as const]),
+    ],
   };
 }
 
@@ -143,13 +157,13 @@ let mockCases: Case[] = [
   syntheticCase(7, "low", "declined", 40, { case_type: "other", urgency: "not_urgent", help_wanted: "other" }),
 ];
 
-// Lets a staff tab see a demo case created in a survivor tab of the same browser.
+// Keeps demo cases in step between tabs of the same browser (a survivor tab and a staff tab).
 // Nothing is written to storage: the message only reaches tabs that are open right now.
 const demoChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("dn_demo") : null;
 demoChannel?.addEventListener("message", (e) => {
-  const incoming = e.data?.newCase as Case | undefined;
-  if (incoming && !mockCases.some((c) => c.case_id === incoming.case_id)) mockCases = [incoming, ...mockCases];
+  if (Array.isArray(e.data?.cases)) mockCases = e.data.cases as Case[];
 });
+const syncTabs = () => demoChannel?.postMessage({ cases: mockCases });
 
 export async function mockShare(fields: SharedFields): Promise<Handoff> {
   await new Promise((r) => setTimeout(r, 500));
@@ -164,13 +178,56 @@ export async function mockShare(fields: SharedFields): Promise<Handoff> {
     created_at: now,
     shared: fields,
     consent: { consent_id: `mock-consent-${id}`, given_at: now, fields_shared: Object.keys(fields) as ConsentField[] },
+    activity: [{ at: now, action: "consent_given" }],
   };
   mockCases = [newCase, ...mockCases];
-  demoChannel?.postMessage({ newCase });
+  syncTabs();
   return { consent_id: newCase.consent.consent_id, case_id: newCase.case_id, status: "sent" };
 }
 
 export async function mockGetCases(): Promise<Case[]> {
   await new Promise((r) => setTimeout(r, 300));
   return mockCases.map((c) => ({ ...c }));
+}
+
+const replaceCase = (next: Case) => {
+  mockCases = mockCases.map((c) => (c.case_id === next.case_id ? next : c));
+  syncTabs();
+  return { ...next };
+};
+
+// Opening a case records a "viewed" entry once, like the backend's audit log would.
+export async function mockGetCase(caseId: string): Promise<Case | null> {
+  await new Promise((r) => setTimeout(r, 300));
+  const found = mockCases.find((c) => c.case_id === caseId);
+  if (!found) return null;
+  if (found.activity.some((a) => a.action === "viewed")) return { ...found };
+  return replaceCase({ ...found, activity: [...found.activity, { at: new Date().toISOString(), action: "viewed" }] });
+}
+
+export async function mockUpdateCase(caseId: string, action: CaseAction, note: string): Promise<Case> {
+  await new Promise((r) => setTimeout(r, 400));
+  const found = mockCases.find((c) => c.case_id === caseId);
+  if (!found) throw new Error("case not found");
+  const status = ({ accept: "accepted", decline: "declined", refer: "referred" } as const)[action];
+  return replaceCase({
+    ...found,
+    status,
+    activity: [...found.activity, { at: new Date().toISOString(), action: status, ...(note ? { note } : {}) }],
+  });
+}
+
+// What the survivor sees on her status page.
+export async function mockGetHandoffStatus(caseId: string): Promise<HandoffStatus> {
+  await new Promise((r) => setTimeout(r, 300));
+  const found = mockCases.find((c) => c.case_id === caseId);
+  if (!found) return "sent";
+  if (found.status !== "waiting") return found.status;
+  return found.activity.some((a) => a.action === "viewed") ? "seen" : "sent";
+}
+
+// Withdrawing consent removes the case from the responder queue.
+export async function mockRevoke(consentId: string): Promise<void> {
+  mockCases = mockCases.filter((c) => c.consent.consent_id !== consentId);
+  syncTabs();
 }
