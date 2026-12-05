@@ -169,55 +169,54 @@ html[lang="am"] h3 {
   animation: settle 2.2s cubic-bezier(0.2, 0, 0, 1) both;
 }
 
-/* Irregular, hand-drawn-looking shape for the "You are not alone" words. It changes shape very slowly. */
-@keyframes blob-morph {
-  to {
-    border-radius: 42% 58% 64% 36% / 58% 40% 60% 42%;
-  }
-}
-@keyframes blob-morph-outer {
-  to {
-    border-radius: 64% 36% 42% 58% / 40% 62% 38% 60%;
-    transform: rotate(4deg);
-  }
-}
+/* Irregular, hand-drawn-looking shape for the "You are not alone" words. It stays still. */
 .blob {
   border-radius: 66% 34% 52% 48% / 42% 60% 40% 58%;
-  animation: blob-morph 12s ease-in-out infinite alternate;
+}
+.blob-back {
+  border-radius: 48% 52% 40% 60% / 58% 44% 56% 42%;
+  transform: translate(16px, 14px) rotate(-4deg);
 }
 .blob-frame::before {
   content: "";
   position: absolute;
-  inset: -14px;
+  inset: -12px;
   z-index: -1;
   border: 1.5px dashed var(--color-gold-light);
   border-radius: 40% 60% 62% 38% / 60% 42% 58% 40%;
-  animation: blob-morph-outer 16s ease-in-out infinite alternate;
   pointer-events: none;
+}
+/* On tablets the shape stays still: there is less room, and the text must never cross the outline. */
+@media (max-width: 1023px) {
+  .blob {
+    animation: none;
+  }
 }
 /* On small screens a gentler shape, so no word is squeezed at the corners. */
 @media (max-width: 639px) {
   .blob {
     border-radius: 64px 30px 72px 38px / 44px 70px 36px 76px;
-    animation: none;
   }
   .blob-frame::before {
     inset: -8px;
     border-radius: 38px 70px 44px 78px / 72px 40px 80px 36px;
-    animation: none;
+  }
+  .blob-back {
+    border-radius: 70px 36px 64px 30px / 36px 72px 40px 66px;
+    transform: translate(8px, 8px);
   }
 }
 
 /* The illustration fades into the section on the side that faces the words. */
 .purpose-art {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 78%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 10%, #000 78%, transparent);
+  -webkit-mask-image: linear-gradient(to right, #000 86%, transparent);
+  mask-image: linear-gradient(to right, #000 86%, transparent);
 }
 @media (max-width: 767px) {
   .purpose-art {
-    -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent), linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent), linear-gradient(to right, #000 86%, transparent);
     -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to bottom, #000 80%, transparent), linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+    mask-image: linear-gradient(to bottom, #000 80%, transparent), linear-gradient(to right, #000 86%, transparent);
     mask-composite: intersect;
   }
 }
