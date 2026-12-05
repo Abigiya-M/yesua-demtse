@@ -58,8 +58,8 @@ export default function HelpList() {
       const m = motion.current;
       const width = el.clientWidth;
       const small = width < 640;
-      const cardW = small ? 232 : 280;
-      m.step = cardW + (small ? 14 : 26);
+      const cardW = small ? 210 : Math.round(Math.max(220, Math.min(260, width / 5.6))); // small cards, so more of them show and the arc is easy to see
+      m.step = cardW + (small ? 6 : 10);
       m.total = m.step * CARDS.length;
 
       if (m.target !== null) {
@@ -81,7 +81,7 @@ export default function HelpList() {
         const edge = Math.abs(n);
         card.style.width = `${cardW}px`;
         card.style.marginLeft = `${-cardW / 2}px`;
-        card.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0) rotateY(${(-n * (small ? 22 : 34)).toFixed(2)}deg) scale(${(0.84 + 0.2 * edge).toFixed(3)})`;
+        card.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0) rotateY(${(-n * (small ? 26 : 42)).toFixed(2)}deg) scale(${(0.78 + 0.3 * edge).toFixed(3)})`;
         card.style.zIndex = String(Math.round(edge * 100));
       });
       raf = requestAnimationFrame(frame);
@@ -151,10 +151,10 @@ export default function HelpList() {
             e.stopPropagation();
           }
         }}
-        style={ready ? { perspective: "1300px" } : undefined}
+        style={ready ? { perspective: "1000px" } : undefined}
         className={
           ready
-            ? "relative mt-2 h-[26rem] touch-pan-y select-none lg:mt-0 lg:h-[28rem]" // the middle cards are smaller, so the stage already leaves room under the heading
+            ? "relative mt-2 h-[25rem] touch-pan-y select-none lg:mt-0 lg:h-[27rem]" // the middle cards are smaller, so the stage already leaves room under the heading
             : "mt-10 flex gap-4 overflow-x-auto px-4 pb-4" // before the page is interactive: a simple row you can scroll
         }
       >
@@ -169,21 +169,21 @@ export default function HelpList() {
             aria-hidden={item.copy ? true : undefined}
             tabIndex={item.copy ? -1 : undefined}
             onFocus={() => centre(i)}
-            className={`group flex h-[22rem] shrink-0 flex-col justify-between rounded-3xl bg-linear-to-br p-5 text-on-primary shadow-[0_24px_44px_-20px_rgba(48,35,31,0.55)] ring-1 ring-white/10 lg:h-96 ${item.color} ${
-              ready ? "absolute left-1/2 top-1/2 -mt-44 will-change-transform lg:-mt-48" : "w-64"
+            className={`group flex h-[21rem] shrink-0 flex-col justify-between rounded-3xl bg-linear-to-br p-5 text-on-primary shadow-[0_24px_44px_-20px_rgba(48,35,31,0.55)] ring-1 ring-white/10 lg:h-[22rem] ${item.color} ${
+              ready ? "absolute left-1/2 top-1/2 -mt-[10.5rem] will-change-transform lg:-mt-44" : "w-64"
             }`}
           >
             <div className="flex items-start justify-between">
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-[-8deg]">
-                <item.icon size={26} aria-hidden="true" />
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-[-8deg]">
+                <item.icon size={22} aria-hidden="true" />
               </span>
-              <span aria-hidden="true" className="font-headline text-4xl font-semibold text-white/45 tabular-nums">
+              <span aria-hidden="true" className="font-headline text-3xl font-semibold text-white/45 tabular-nums">
                 {String(item.n + 1).padStart(2, "0")}
               </span>
             </div>
             <div className="flex flex-col gap-3">
-              <h3 className="font-headline text-[1.75rem] font-semibold leading-[1.1]">{t(item.title)}</h3>
-              <p className="text-[15px] leading-relaxed text-white/85">{t(item.text)}</p>
+              <h3 className="font-headline text-2xl font-semibold leading-[1.1]">{t(item.title)}</h3>
+              <p className="text-sm leading-snug text-white/85">{t(item.text)}</p>
               <span className="mt-1 inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold ring-1 ring-white/25 transition-colors duration-200 group-hover:bg-on-primary group-hover:text-primary">
                 {t("open")}
                 <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1" />
