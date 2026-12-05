@@ -17,13 +17,13 @@ import {
 import { useLanguage, type TextKey } from "@/i18n/LanguageProvider";
 
 // The five actions of the Start screen (PDR 12.1), in the PDR order. Each card has its own colour,
-// all taken from the site palette: terracotta, gold, espresso, dusty rose and deep wine.
+// all taken from the site palette: terracotta, antique gold, espresso, dusty rose and deep wine.
 const ITEMS: { href: string; icon: LucideIcon; title: TextKey; text: TextKey; color: string }[] = [
-  { href: "/help", icon: Phone, title: "help_1_title", text: "help_1_text", color: "from-primary-hover to-primary" },
-  { href: "/rights", icon: Scale, title: "help_2_title", text: "help_2_text", color: "from-gold to-[#54411a]" },
-  { href: "/shelter", icon: House, title: "help_3_title", text: "help_3_text", color: "from-ink-soft to-ink" },
-  { href: "/volunteer", icon: HandHeart, title: "help_4_title", text: "help_4_text", color: "from-[#a16a5a] to-[#77473a]" },
-  { href: "/chat", icon: UsersRound, title: "help_5_title", text: "help_5_text", color: "from-[#7a2a1e] to-[#370e00]" },
+  { href: "/help", icon: Phone, title: "help_1_title", text: "help_1_text", color: "from-[#c2523d] to-primary" },
+  { href: "/rights", icon: Scale, title: "help_2_title", text: "help_2_text", color: "from-[#a37c35] to-[#6e5220]" },
+  { href: "/shelter", icon: House, title: "help_3_title", text: "help_3_text", color: "from-[#4d322a] to-[#2a1c18]" },
+  { href: "/volunteer", icon: HandHeart, title: "help_4_title", text: "help_4_text", color: "from-[#b9735f] to-[#8a4b3b]" },
+  { href: "/chat", icon: UsersRound, title: "help_5_title", text: "help_5_text", color: "from-[#7f2b1f] to-[#4a150c]" },
 ];
 
 const COPIES = 3; // the set is repeated so the row never runs out, even on very wide screens
@@ -169,7 +169,7 @@ export default function HelpList() {
             aria-hidden={item.copy ? true : undefined}
             tabIndex={item.copy ? -1 : undefined}
             onFocus={() => centre(i)}
-            className={`group flex h-[22rem] shrink-0 flex-col justify-between rounded-3xl bg-linear-to-b p-6 text-on-primary shadow-[0_24px_44px_-20px_rgba(48,35,31,0.55)] ring-1 ring-white/10 lg:h-96 ${item.color} ${
+            className={`group flex h-[22rem] shrink-0 flex-col justify-between rounded-3xl bg-linear-to-br p-5 text-on-primary shadow-[0_24px_44px_-20px_rgba(48,35,31,0.55)] ring-1 ring-white/10 lg:h-96 ${item.color} ${
               ready ? "absolute left-1/2 top-1/2 -mt-44 will-change-transform lg:-mt-48" : "w-64"
             }`}
           >
