@@ -8,7 +8,7 @@ export default function FinalCta() {
   const { t } = useLanguage();
 
   return (
-    <section className="bg-ink px-4 py-16 text-surface lg:px-6">
+    <section className="bg-ink px-4 py-16 text-surface sm:px-6 lg:px-10 lg:py-20">
       <div className="reveal mx-auto flex max-w-3xl flex-col items-center gap-5 text-center">
         <span className="text-[11px] font-semibold uppercase tracking-[0.11em] text-gold-light">{t("brand")}</span>
         <h2 className="font-headline text-[2rem] font-semibold leading-[1.12] tracking-tight text-balance lg:text-5xl">

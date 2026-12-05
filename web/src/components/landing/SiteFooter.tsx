@@ -20,8 +20,8 @@ export default function SiteFooter() {
   return (
     <>
       <TiletBorder />
-      <footer className="bg-ink px-4 py-12 text-cream lg:px-6">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 md:grid-cols-12">
+      <footer className="bg-ink px-4 py-12 text-cream sm:px-6 lg:px-10">
+        <div className="mx-auto grid max-w-[88rem] grid-cols-1 gap-8 md:grid-cols-12">
           <div className="flex flex-col gap-3 md:col-span-5">
             <div className="flex items-center gap-2.5">
               <span className="flex h-8 w-8 items-center justify-center rounded-full border border-gold-light text-gold-light">

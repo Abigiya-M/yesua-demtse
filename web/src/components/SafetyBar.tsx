@@ -11,7 +11,7 @@ export default function SafetyBar() {
 
   return (
     <div className="fixed inset-x-0 top-0 z-50 bg-ink text-cream">
-      <div className="mx-auto flex h-12 max-w-6xl items-center justify-between gap-3 px-4 lg:px-6">
+      <div className="mx-auto flex h-12 max-w-[88rem] items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
         <p className="flex min-w-0 items-center gap-x-2 text-[13px] font-medium tracking-wide">
           <Phone size={16} aria-hidden="true" className="shrink-0 text-gold-light" />
           <span className="hidden sm:inline">{t("emergency_label")}</span>
