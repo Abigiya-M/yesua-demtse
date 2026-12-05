@@ -371,5 +371,6 @@
   "login_demo": "Demonstration: any email and password work. No real accounts exist yet.",
   "login_required": "Enter your email and your password.",
   "login_error": "Sign in failed. Check your email and password and try again.",
-  "staff_sign_out": "Sign out"
+  "staff_sign_out": "Sign out",
+  "back_to_top": "Back to the top of the page"
 }
