@@ -3,7 +3,6 @@ import Hero from "@/components/landing/Hero";
 import HelpList from "@/components/landing/HelpList";
 import Purpose from "@/components/landing/Purpose";
 import SafetyCards from "@/components/landing/SafetyCards";
-import HowItWorks from "@/components/landing/HowItWorks";
 import FinalCta from "@/components/landing/FinalCta";
 import SiteFooter from "@/components/landing/SiteFooter";
 
@@ -17,7 +16,6 @@ export default function StartPage() {
         <HelpList />
         <Purpose />
         <SafetyCards />
-        <HowItWorks />
         <FinalCta />
       </main>
       <SiteFooter />

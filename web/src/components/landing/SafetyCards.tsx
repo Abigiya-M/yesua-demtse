@@ -16,7 +16,7 @@ export default function SafetyCards() {
 
   return (
     <section id="safety" className="bg-surface py-16 lg:py-24">
-      <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 lg:px-10">
+      <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 lg:gap-14 lg:px-10">
         <SectionHeading eyebrow={t("safety_eyebrow")} title={t("safety_title")} />
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLanguage, type TextKey } from "@/i18n/LanguageProvider";
 import LanguageSwitch from "@/components/LanguageSwitch";
 import Logo from "./Logo";
+import TiletBorder from "./TiletBorder";
 
 const TOOLS: { href: string; label: TextKey }[] = [
   { href: "/help", label: "help_1_title" },
@@ -19,6 +20,7 @@ export default function SiteFooter() {
 
   return (
     <footer className="bg-charcoal text-cream">
+      <TiletBorder />
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-14 md:grid-cols-12 lg:px-10">
         <div className="flex flex-col gap-4 md:col-span-5">
           <div className="flex items-center gap-3">

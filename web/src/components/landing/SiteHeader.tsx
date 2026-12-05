@@ -20,7 +20,6 @@ export default function SiteHeader() {
   const links = [
     { href: "#help", label: t("nav_help") },
     { href: "#safety", label: t("nav_safety") },
-    { href: "#how", label: t("nav_how") },
   ];
 
   return (
