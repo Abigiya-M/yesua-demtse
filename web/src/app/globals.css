@@ -10,7 +10,7 @@
   --color-surface-low: #faf6ee;
   --color-surface-card: #fffdf9;
   --color-surface-high: #e7e2d9;
-  --color-hero: #f4e8d8;
+  --color-hero: #f3e8d7;
 
   --color-ink: #30231f;
   --color-ink-soft: #53433f;
@@ -51,13 +51,11 @@ html[lang="am"] h3 {
 
 /* Fade the edges of the hero illustration into the background (no visible seam). */
 .hero-art {
-  -webkit-mask-image:
-    linear-gradient(to right, transparent, #000 20%, #000 94%, transparent),
-    linear-gradient(to bottom, transparent, #000 10%);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 98%, transparent),
+    linear-gradient(to bottom, transparent, #000 8%);
   -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent, #000 20%, #000 94%, transparent),
-    linear-gradient(to bottom, transparent, #000 10%);
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 98%, transparent),
+    linear-gradient(to bottom, transparent, #000 8%);
   mask-composite: intersect;
 }
 
