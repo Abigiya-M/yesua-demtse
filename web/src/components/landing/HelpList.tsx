@@ -27,7 +27,7 @@ export default function HelpList() {
             <li key={item.href + item.title}>
               <Link
                 href={item.href}
-                className="group grid grid-cols-1 items-center gap-4 rounded-lg px-2 py-7 transition-colors hover:bg-surface-low lg:grid-cols-12 lg:gap-6 lg:px-5"
+                className="group -mx-2 grid grid-cols-1 items-center gap-4 rounded-lg px-2 py-7 lg:-mx-5 transition-colors hover:bg-surface-low lg:grid-cols-12 lg:gap-6 lg:px-5"
               >
                 <div className="flex items-center gap-4 lg:col-span-5">
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-line bg-cream text-primary transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-on-primary">

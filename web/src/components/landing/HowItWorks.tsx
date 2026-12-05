@@ -15,7 +15,7 @@ export default function HowItWorks() {
 
   return (
     <section id="how" className="border-t border-line bg-surface-low py-16 lg:py-24">
-      <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 lg:px-10">
+      <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 lg:gap-14 lg:px-10">
         <SectionHeading eyebrow={t("how_eyebrow")} title={t("how_title")} />
 
         <ol className="grid grid-cols-1 gap-6 md:grid-cols-3">
