@@ -9,6 +9,7 @@ import type {
   DangerLevel,
   Handoff,
   HandoffStatus,
+  Insights,
   MessageResponse,
   Service,
   SharedFields,
@@ -230,4 +231,75 @@ export async function mockGetHandoffStatus(caseId: string): Promise<HandoffStatu
 export async function mockRevoke(consentId: string): Promise<void> {
   mockCases = mockCases.filter((c) => c.consent.consent_id !== consentId);
   syncTabs();
+}
+
+// ---- Dashboard ----
+// SYNTHETIC numbers, invented for the demo. They describe no real people or places.
+// Three groups are deliberately under 5 to prove the page hides them.
+export async function mockGetInsights(lang: "en" | "am"): Promise<Insights> {
+  await new Promise((r) => setTimeout(r, 300));
+  const flag = (en: string, am: string) => (lang === "am" ? am : en);
+  return {
+    synthetic: true,
+    min_group: 5,
+    kpis: { cases: 418, median_minutes_to_referral: 135, failed_referral_share: 0.18 },
+    by_region_type: [
+      { region: "addis_ababa", case_type: "domestic_violence", count: 88 },
+      { region: "addis_ababa", case_type: "sexual_violence", count: 44 },
+      { region: "addis_ababa", case_type: "sextortion", count: 32 },
+      { region: "oromia", case_type: "domestic_violence", count: 62 },
+      { region: "oromia", case_type: "sexual_violence", count: 26 },
+      { region: "oromia", case_type: "sextortion", count: 14 },
+      { region: "amhara", case_type: "domestic_violence", count: 40 },
+      { region: "amhara", case_type: "sexual_violence", count: 18 },
+      { region: "amhara", case_type: "sextortion", count: 10 },
+      { region: "sidama", case_type: "domestic_violence", count: 29 },
+      { region: "sidama", case_type: "sexual_violence", count: 13 },
+      { region: "sidama", case_type: "sextortion", count: 7 },
+      { region: "tigray", case_type: "domestic_violence", count: 20 },
+      { region: "tigray", case_type: "sexual_violence", count: 9 },
+      { region: "tigray", case_type: "sextortion", count: 3 }, // under 5: must never be shown
+    ],
+    failed_by_region: [
+      { region: "addis_ababa", referrals: 120, failed: 29 },
+      { region: "oromia", referrals: 85, failed: 18 },
+      { region: "amhara", referrals: 60, failed: 9 },
+      { region: "sidama", referrals: 41, failed: 6 },
+      { region: "tigray", referrals: 30, failed: 5 },
+    ],
+    referral_gaps: [
+      { region: "addis_ababa", service_type: "shelter", reason: "full", count: 24 },
+      { region: "oromia", service_type: "one_stop_center", reason: "too_far", count: 18 },
+      { region: "amhara", service_type: "police_gender_desk", reason: "no_answer", count: 9 },
+      { region: "sidama", service_type: "shelter", reason: "closed", count: 6 },
+      { region: "tigray", service_type: "health_facility", reason: "no_answer", count: 2 }, // under 5: hidden
+    ],
+    legal_gap_flags: [
+      {
+        flag_id: "demo-flag-1",
+        count: 14,
+        note: flag(
+          "Threat to share private images when nothing has been shared yet: no clear provision found in the library.",
+          "የግል ምስሎችን አሰራጫለሁ ብሎ ማስፈራራት (ገና ምንም ሳይሰራጭ)፦ በቤተ-መጻሕፍቱ ውስጥ ግልጽ ድንጋጌ አልተገኘም።",
+        ),
+      },
+      {
+        flag_id: "demo-flag-2",
+        count: 9,
+        note: flag(
+          "Punishment at work after reporting harassment: no matching entry in the library.",
+          "ትንኮሳን ካመለከቱ በኋላ በሥራ ቦታ የሚደርስ ቅጣት፦ በቤተ-መጻሕፍቱ ውስጥ ተዛማጅ መረጃ የለም።",
+        ),
+      },
+      {
+        flag_id: "demo-flag-3",
+        count: 6,
+        note: flag(
+          "Protection from a partner when the couple is not married: no clear provision found in the library.",
+          "ያልተጋቡ ጥንዶች ሲሆኑ ከአጋር የሚደረግ ጥበቃ፦ በቤተ-መጻሕፍቱ ውስጥ ግልጽ ድንጋጌ አልተገኘም።",
+        ),
+      },
+      { flag_id: "demo-flag-4", count: 2, note: flag("Hidden sample flag.", "የተደበቀ ናሙና።") }, // under 5: hidden
+    ],
+  };
 }
