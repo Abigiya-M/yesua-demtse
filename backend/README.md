@@ -67,12 +67,37 @@ cd backend
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-Docker:
+Docker (local):
 
 ```bash
 cd backend
-docker compose up --build
+docker compose up --build api
+# API only — Postgres is optional (vector backend defaults to memory)
 ```
+
+### Host on Render (recommended quick path)
+
+1. Push `main` to GitHub (already on HaymiG/HER_voice).
+2. Open [https://dashboard.render.com](https://dashboard.render.com) → **New** → **Web Service**.
+3. Connect the repo; set:
+   - **Root Directory:** `backend`
+   - **Runtime:** Docker
+   - **Dockerfile path:** `./Dockerfile`
+4. Add environment variables (same names as `.env.example`):
+   - `GEMINI_API_KEY`
+   - `TRIAGE_MODEL` / `REPLY_MODEL` / `SAFETY_MODEL` / `LANG_MODEL`
+   - `ENV=development` until real verified data is ready
+5. Deploy. Health check: `GET /health`.
+6. Point the web app at the public URL:
+   ```bash
+   # in web/.env.local
+   NEXT_PUBLIC_API_BASE=https://YOUR-SERVICE.onrender.com
+   ```
+7. Optional Telegram worker: **New** → **Background Worker**, same Docker image, start command `python -m app.telegram_bot`, set `TELEGRAM_BOT_TOKEN`.
+
+`render.yaml` in this folder is a Blueprint alternative (API + optional Telegram worker).
+
+**Note:** Free Render services sleep when idle — first request after idle can take ~30–60s. Postgres/`DATABASE_URL` is only needed if you switch `retrieval.vector_backend` to `pgvector`.
 
 ### Endpoints (survivor — no auth)
 

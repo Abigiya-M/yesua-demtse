@@ -26,11 +26,16 @@ Other commands:
 
 The app works without a backend. When no backend address is set, every call returns built-in mock replies from src/api/mock.ts. All cases and numbers there are invented for the demo.
 
-To use the real backend, create web/.env.local (never commit it):
+By default the app calls the hosted API: `https://her-voice-i3zg.onrender.com`
+(see `.env.production` and the fallback in `src/api/client.ts`).
 
+To use a local backend instead, create `web/.env.local`:
+
+```
 NEXT_PUBLIC_API_BASE=http://localhost:8000
+```
 
-Restart npm run dev after changing it.
+To force mocks: `NEXT_PUBLIC_API_BASE=` (empty). Restart `npm run dev` after changing it.
 
 src/api/client.ts is the only file that talks to the backend. The request and reply shapes in it are agreed with the backend team, so change both sides together. Endpoints it calls:
 

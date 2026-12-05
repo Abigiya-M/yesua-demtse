@@ -18,11 +18,12 @@ import {
   mockUpdateCase,
 } from "./mock";
 
-// Set NEXT_PUBLIC_API_BASE (for example http://localhost:8000) to use the real backend.
-// When it is empty the app uses built-in mock replies.
+// Set NEXT_PUBLIC_API_BASE to override (for example http://localhost:8000).
+// Default is the hosted Render API. Set NEXT_PUBLIC_API_BASE="" to force mocks.
 import { getStaffSession } from "@/lib/staffAuth";
 
-export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "";
+export const API_BASE =
+  process.env.NEXT_PUBLIC_API_BASE ?? "https://her-voice-i3zg.onrender.com";
 export const USE_MOCKS = API_BASE === "";
 
 export type DangerLevel = "low" | "medium" | "high";

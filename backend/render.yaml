@@ -1,0 +1,59 @@
+# Render Blueprint — deploy from the GitHub repo.
+# Dashboard: New → Blueprint → select this repo → set root to backend/ OR
+# use the service definitions below from the Render UI.
+#
+# Required env vars (set in Render dashboard — do not commit secrets):
+#   GEMINI_API_KEY
+#   TRIAGE_MODEL, REPLY_MODEL, SAFETY_MODEL, LANG_MODEL
+# Optional:
+#   TELEGRAM_BOT_TOKEN  (only if you enable the telegram worker)
+#   ENV=development     (keep off "production" until real verified data)
+
+services:
+  - type: web
+    name: yesua-demtse-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: TRIAGE_MODEL
+        value: models/gemini-3.5-flash-lite
+      - key: REPLY_MODEL
+        value: models/gemini-3.5-flash
+      - key: SAFETY_MODEL
+        value: models/gemini-3.5-flash
+      - key: LANG_MODEL
+        value: models/gemini-3.5-flash-lite
+      - key: ENV
+        value: development
+      - key: CONFIG_PATH
+        value: /app/config.yaml
+
+  # Optional: long-poll Telegram bot (needs TELEGRAM_BOT_TOKEN).
+  # Free-tier workers may sleep; for always-on, use a paid plan or a small VPS.
+  - type: worker
+    name: yesua-demtse-telegram
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    dockerCommand: python -m app.telegram_bot
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TRIAGE_MODEL
+        value: models/gemini-3.5-flash-lite
+      - key: REPLY_MODEL
+        value: models/gemini-3.5-flash
+      - key: SAFETY_MODEL
+        value: models/gemini-3.5-flash
+      - key: LANG_MODEL
+        value: models/gemini-3.5-flash-lite
+      - key: ENV
+        value: development
