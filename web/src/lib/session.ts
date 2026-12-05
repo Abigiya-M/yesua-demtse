@@ -18,3 +18,9 @@ export const getRequest = () => request;
 export const setRequest = (next: { handoff: Handoff; shared: SharedFields } | null) => {
   request = next;
 };
+
+// Forget everything held in memory. Used by "Delete everything now".
+export function clearMemory() {
+  sessionId = null;
+  request = null;
+}

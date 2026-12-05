@@ -29,13 +29,20 @@ export async function sendMessage(
   sessionId: string | null,
   text: string,
   lang: "en" | "am",
+  deleteAfterHours: number,
 ): Promise<MessageResponse> {
   if (USE_MOCKS) return mockSendMessage(sessionId, text, lang);
 
   const res = await fetch(`${API_BASE}/message`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ session_id: sessionId, text, channel: "web", language: lang }),
+    body: JSON.stringify({
+      session_id: sessionId,
+      text,
+      channel: "web",
+      language: lang,
+      delete_after_hours: deleteAfterHours, // her choice in Settings (PDR FR-14)
+    }),
   });
   if (!res.ok) throw new Error(`POST /message failed: ${res.status}`);
   return res.json();
@@ -129,4 +136,20 @@ export async function revokeConsent(consentId: string): Promise<void> {
   if (USE_MOCKS) return;
   const res = await fetch(`${API_BASE}/consent/${encodeURIComponent(consentId)}/revoke`, { method: "POST" });
   if (!res.ok) throw new Error(`POST consent revoke failed: ${res.status}`);
+}
+
+// ---- Delete now: POST /session/delete (used by Quick exit and "Delete everything now") ----
+// keepalive lets the request finish even while the page is being left.
+export function deleteSession(sessionId: string | null): void {
+  if (USE_MOCKS || !sessionId) return;
+  try {
+    void fetch(`${API_BASE}/session/delete`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session_id: sessionId }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    /* leaving the page must never be blocked by a network error */
+  }
 }
