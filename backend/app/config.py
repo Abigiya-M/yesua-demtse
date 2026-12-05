@@ -66,6 +66,28 @@ class PrivacyConfig(BaseModel):
     name_list: list[str] = Field(default_factory=list)
 
 
+class EthiopiaBBox(BaseModel):
+    # VERIFY: rough public bounding box for Ethiopia — reject coordinates outside.
+    lat_min: float = 3.4
+    lat_max: float = 14.9
+    lon_min: float = 33.0
+    lon_max: float = 48.0
+
+
+class NearbyConfig(BaseModel):
+    # VERIFY defaults before production.
+    grid_degrees: float = 0.01  # ~1 km coarsening
+    max_age_days: int = 180
+    max_radius_km: float = 15.0
+    distance_band_step_km: float = 0.5
+    default_k: int = 3
+    # Destination-only map link; must never embed the user's location.
+    map_link_template: str = (
+        "https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=16/{lat}/{lon}"
+    )
+    ethiopia_bbox: EthiopiaBBox = Field(default_factory=EthiopiaBBox)
+
+
 class Settings(BaseModel):
     models: ModelsConfig = Field(default_factory=ModelsConfig)
     call_settings: dict[str, CallSetting] = Field(default_factory=dict)
@@ -75,8 +97,10 @@ class Settings(BaseModel):
     embeddings: EmbeddingsConfig = Field(default_factory=EmbeddingsConfig)
     retrieval: RetrievalConfig = Field(default_factory=RetrievalConfig)
     privacy: PrivacyConfig = Field(default_factory=PrivacyConfig)
+    nearby: NearbyConfig = Field(default_factory=NearbyConfig)
     playbooks_directory: str = "data/playbooks"
     services_path: str = "data/services.json"
+    towns_path: str = "data/towns.json"
     rules_path: str = "data/rules/danger_rules.yaml"
     danger_level_order: list[str] = Field(default_factory=lambda: ["low", "medium", "high"])
     api_host: str = "0.0.0.0"
@@ -163,6 +187,7 @@ def load_settings(config_path: str | Path | None = None) -> Settings:
 
     playbooks = raw.get("playbooks") or {}
     services = raw.get("services") or {}
+    towns = raw.get("towns") or {}
     rules = raw.get("rules") or {}
     danger = raw.get("danger_levels") or {}
     api = raw.get("api") or {}
@@ -184,8 +209,10 @@ def load_settings(config_path: str | Path | None = None) -> Settings:
         embeddings=embeddings,
         retrieval=RetrievalConfig.model_validate(raw.get("retrieval") or {}),
         privacy=PrivacyConfig.model_validate(raw.get("privacy") or {}),
+        nearby=NearbyConfig.model_validate(raw.get("nearby") or {}),
         playbooks_directory=playbooks.get("directory", "data/playbooks"),
         services_path=services.get("path", "data/services.json"),
+        towns_path=towns.get("path", "data/towns.json"),
         rules_path=rules.get("path", "data/rules/danger_rules.yaml"),
         danger_level_order=list(danger.get("order") or ["low", "medium", "high"]),
         api_host=api.get("host", "0.0.0.0"),

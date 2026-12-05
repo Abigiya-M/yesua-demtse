@@ -2,51 +2,378 @@
   "services": [
     {
       "id": "hotline_verify_1",
-      "name": "[VERIFY] National GBV hotline (placeholder)",
-      "type": "hotline",
+      "kind": "hotline",
+      "name_en": "[VERIFY] National GBV hotline (placeholder)",
+      "name_am": "[VERIFY] ብሔራዊ የጾታዊ ጥቃት ሆትላይን (placeholder)",
       "town": null,
+      "region": null,
       "phone": "[VERIFY] 0000",
+      "phone_note": "[VERIFY] Confirm national number before deployment",
+      "hours_text": "[VERIFY] 24 hours — confirm",
+      "status": "open",
+      "serves": "[VERIFY] Anyone in danger",
+      "languages": [
+        "am",
+        "en"
+      ],
+      "capabilities": [
+        "emergency",
+        "counseling",
+        "referral"
+      ],
       "intake_route": "[VERIFY] Call the placeholder hotline number after verification",
-      "address": null,
-      "verified_by": "[VERIFY] pending",
-      "last_verified": "1970-01-01",
-      "needs": ["emergency", "counseling", "referral"]
+      "verified_by": "[VERIFY] pending partner review",
+      "last_verified": "2026-10-01",
+      "needs": [
+        "emergency",
+        "counseling",
+        "referral"
+      ],
+      "town_id": null
     },
     {
       "id": "hotline_verify_2",
-      "name": "[VERIFY] Police / emergency number (placeholder)",
-      "type": "hotline",
+      "kind": "hotline",
+      "name_en": "[VERIFY] Police / emergency number (placeholder)",
+      "name_am": "[VERIFY] ፖሊስ / የአደጋ ጊዜ ቁጥር (placeholder)",
       "town": null,
+      "region": null,
       "phone": "[VERIFY] 000",
+      "phone_note": "[VERIFY] Confirm regional emergency number",
+      "hours_text": "[VERIFY] 24 hours — confirm",
+      "status": "open",
+      "serves": "[VERIFY] Emergency callers",
+      "languages": [
+        "am",
+        "en"
+      ],
+      "capabilities": [
+        "emergency"
+      ],
       "intake_route": "[VERIFY] Use only after number is verified for the deployment region",
-      "address": null,
-      "verified_by": "[VERIFY] pending",
-      "last_verified": "1970-01-01",
-      "needs": ["emergency"]
+      "verified_by": "[VERIFY] pending partner review",
+      "last_verified": "2026-10-01",
+      "needs": [
+        "emergency"
+      ],
+      "town_id": null
     },
     {
-      "id": "shelter_verify_addis_1",
-      "name": "[VERIFY] Shelter intake (placeholder — Addis Ababa area)",
-      "type": "shelter",
+      "id": "hospital_addis_verify_1",
+      "kind": "hospital",
+      "name_en": "[VERIFY] Addis public hospital A (synthetic)",
+      "name_am": "[VERIFY] አዲስ አበባ ሆስፒታል ሀ (synthetic)",
       "town": "[VERIFY] Addis Ababa",
-      "phone": "[VERIFY] 0000",
-      "intake_route": "[VERIFY] Phone or partner intake only — never publish a street address",
-      "address": "[VERIFY-INTERNAL-ONLY] do not expose via API — street address placeholder",
-      "verified_by": "[VERIFY] pending",
-      "last_verified": "1970-01-01",
-      "needs": ["shelter", "safety"]
+      "region": "[VERIFY] Addis Ababa",
+      "phone": "[VERIFY] 011-000-0001",
+      "phone_note": "[VERIFY] Main switchboard — confirm",
+      "hours_text": "[VERIFY] Emergency 24h — confirm clinic hours",
+      "status": "open",
+      "serves": "[VERIFY] Adults and children",
+      "languages": [
+        "am",
+        "en"
+      ],
+      "capabilities": [
+        "post_assault_care",
+        "injury_care"
+      ],
+      "address_text": "[VERIFY] Public hospital address placeholder — Addis Ababa",
+      "latitude": 9.035,
+      "longitude": 38.75,
+      "verified_by": "[VERIFY] synthetic seed — phone-verify before use",
+      "last_verified": "2026-10-01",
+      "needs": [
+        "medical",
+        "post_assault_care"
+      ],
+      "town_id": "addis_ababa"
+    },
+    {
+      "id": "health_center_addis_verify_1",
+      "kind": "health_center",
+      "name_en": "[VERIFY] Addis health center B (synthetic)",
+      "name_am": "[VERIFY] አዲስ አበባ ጤና ጣቢያ ለ (synthetic)",
+      "town": "[VERIFY] Addis Ababa",
+      "region": "[VERIFY] Addis Ababa",
+      "phone": "[VERIFY] 011-000-0002",
+      "phone_note": "[VERIFY] Confirm intake hours",
+      "hours_text": "[VERIFY] Weekdays 8–17 — confirm",
+      "status": "open",
+      "serves": "[VERIFY] Women and girls",
+      "languages": [
+        "am"
+      ],
+      "capabilities": [
+        "injury_care"
+      ],
+      "address_text": "[VERIFY] Health center address placeholder — Bole area",
+      "latitude": 8.995,
+      "longitude": 38.785,
+      "verified_by": "[VERIFY] synthetic seed — phone-verify before use",
+      "last_verified": "2026-10-01",
+      "needs": [
+        "medical"
+      ],
+      "town_id": "addis_ababa"
+    },
+    {
+      "id": "one_stop_addis_verify_1",
+      "kind": "one_stop_center",
+      "name_en": "[VERIFY] Addis one-stop center C (synthetic)",
+      "name_am": "[VERIFY] አዲስ አበባ አንድ ማቆሚያ ማዕከል ሐ (synthetic)",
+      "town": "[VERIFY] Addis Ababa",
+      "region": "[VERIFY] Addis Ababa",
+      "phone": "[VERIFY] 011-000-0003",
+      "phone_note": "[VERIFY] Confirm GBV one-stop intake",
+      "hours_text": "[VERIFY] 24h crisis intake — confirm",
+      "status": "open",
+      "serves": "[VERIFY] Survivors of sexual violence",
+      "languages": [
+        "am",
+        "en"
+      ],
+      "capabilities": [
+        "post_assault_care",
+        "injury_care",
+        "child_protection"
+      ],
+      "address_text": "[VERIFY] One-stop center address placeholder — Kirkos area",
+      "latitude": 9.015,
+      "longitude": 38.765,
+      "verified_by": "[VERIFY] synthetic seed — phone-verify before use",
+      "last_verified": "2026-10-01",
+      "needs": [
+        "medical",
+        "post_assault_care"
+      ],
+      "town_id": "addis_ababa"
+    },
+    {
+      "id": "police_addis_verify_1",
+      "kind": "police_station",
+      "name_en": "[VERIFY] Addis police station D (synthetic)",
+      "name_am": "[VERIFY] አዲስ አበባ ፖሊስ ጣቢያ መ (synthetic)",
+      "town": "[VERIFY] Addis Ababa",
+      "region": "[VERIFY] Addis Ababa",
+      "phone": "[VERIFY] 011-000-0004",
+      "phone_note": "[VERIFY] Confirm station desk number",
+      "hours_text": "[VERIFY] 24h — confirm",
+      "status": "open",
+      "serves": "[VERIFY] General public",
+      "languages": [
+        "am",
+        "en"
+      ],
+      "capabilities": [],
+      "address_text": "[VERIFY] Police station address placeholder — Addis Ababa",
+      "latitude": 9.04,
+      "longitude": 38.73,
+      "verified_by": "[VERIFY] synthetic seed — phone-verify before use",
+      "last_verified": "2026-10-01",
+      "needs": [
+        "police"
+      ],
+      "town_id": "addis_ababa"
+    },
+    {
+      "id": "gender_desk_addis_verify_1",
+      "kind": "gender_desk",
+      "name_en": "[VERIFY] Addis gender desk E (synthetic)",
+      "name_am": "[VERIFY] አዲስ አበባ የጾታ ጠረጴዛ ሠ (synthetic)",
+      "town": "[VERIFY] Addis Ababa",
+      "region": "[VERIFY] Addis Ababa",
+      "phone": "[VERIFY] 011-000-0005",
+      "phone_note": "[VERIFY] Confirm gender desk direct line",
+      "hours_text": "[VERIFY] Weekdays 8–17 — confirm",
+      "status": "open",
+      "serves": "[VERIFY] Women and children reporting GBV",
+      "languages": [
+        "am",
+        "en"
+      ],
+      "capabilities": [
+        "gender_desk",
+        "child_protection"
+      ],
+      "address_text": "[VERIFY] Gender desk address placeholder — Addis Ababa",
+      "latitude": 9.025,
+      "longitude": 38.755,
+      "verified_by": "[VERIFY] synthetic seed — phone-verify before use",
+      "last_verified": "2026-10-01",
+      "needs": [
+        "police",
+        "gender_desk"
+      ],
+      "town_id": "addis_ababa"
+    },
+    {
+      "id": "legal_aid_addis_verify_1",
+      "kind": "legal_aid",
+      "name_en": "[VERIFY] Addis free legal aid F (synthetic)",
+      "name_am": "[VERIFY] አዲስ አበባ ነፃ የሕግ እርዳታ ረ (synthetic)",
+      "town": "[VERIFY] Addis Ababa",
+      "region": "[VERIFY] Addis Ababa",
+      "phone": "[VERIFY] 011-000-0006",
+      "phone_note": "[VERIFY] Confirm appointment line",
+      "hours_text": "[VERIFY] Weekdays 9–16 — confirm",
+      "status": "open",
+      "serves": "[VERIFY] Low-income survivors",
+      "languages": [
+        "am",
+        "en"
+      ],
+      "capabilities": [
+        "free_legal_aid"
+      ],
+      "address_text": "[VERIFY] Legal aid office address placeholder — Addis Ababa",
+      "latitude": 9.02,
+      "longitude": 38.76,
+      "verified_by": "[VERIFY] synthetic seed — phone-verify before use",
+      "last_verified": "2026-10-01",
+      "needs": [
+        "legal",
+        "free_legal_aid"
+      ],
+      "town_id": "addis_ababa"
+    },
+    {
+      "id": "shelter_addis_verify_1",
+      "kind": "shelter",
+      "name_en": "[VERIFY] Addis shelter intake G (synthetic)",
+      "name_am": "[VERIFY] አዲስ አበባ መጠለያ ገቢያ ሰ (synthetic)",
+      "town": "[VERIFY] Addis Ababa",
+      "region": "[VERIFY] Addis Ababa",
+      "phone": "[VERIFY] 011-000-0007",
+      "phone_note": "[VERIFY] Intake phone only — never publish street address",
+      "hours_text": "[VERIFY] Intake hours — confirm by phone",
+      "status": "open",
+      "serves": "[VERIFY] Women and children fleeing violence",
+      "languages": [
+        "am",
+        "en"
+      ],
+      "capabilities": [
+        "accepts_children",
+        "child_protection"
+      ],
+      "intake_route": "[VERIFY] Call intake phone or partner referral office — never a street address",
+      "verified_by": "[VERIFY] synthetic seed — phone-verify before use",
+      "last_verified": "2026-10-01",
+      "needs": [
+        "shelter",
+        "safety"
+      ],
+      "town_id": "addis_ababa"
+    },
+    {
+      "id": "hospital_adama_verify_1",
+      "kind": "hospital",
+      "name_en": "[VERIFY] Adama public hospital H (synthetic)",
+      "name_am": "[VERIFY] አዳማ ሆስፒታል ሸ (synthetic)",
+      "town": "[VERIFY] Adama",
+      "region": "[VERIFY] Oromia",
+      "phone": "[VERIFY] 022-000-0001",
+      "phone_note": "[VERIFY] Confirm hospital switchboard",
+      "hours_text": "[VERIFY] Emergency 24h — confirm",
+      "status": "open",
+      "serves": "[VERIFY] Adults and children",
+      "languages": [
+        "am",
+        "en",
+        "om"
+      ],
+      "capabilities": [
+        "post_assault_care",
+        "injury_care"
+      ],
+      "address_text": "[VERIFY] Public hospital address placeholder — Adama",
+      "latitude": 8.545,
+      "longitude": 39.275,
+      "verified_by": "[VERIFY] synthetic seed — phone-verify before use",
+      "last_verified": "2026-10-01",
+      "needs": [
+        "medical",
+        "post_assault_care"
+      ],
+      "town_id": "adama"
+    },
+    {
+      "id": "police_adama_verify_1",
+      "kind": "police_station",
+      "name_en": "[VERIFY] Adama police station I (synthetic)",
+      "name_am": "[VERIFY] አዳማ ፖሊስ ጣቢያ ቀ (synthetic)",
+      "town": "[VERIFY] Adama",
+      "region": "[VERIFY] Oromia",
+      "phone": "[VERIFY] 022-000-0002",
+      "phone_note": "[VERIFY] Confirm station number",
+      "hours_text": "[VERIFY] 24h — confirm",
+      "status": "unknown",
+      "serves": "[VERIFY] General public",
+      "languages": [
+        "am",
+        "om"
+      ],
+      "capabilities": [],
+      "address_text": "[VERIFY] Police station address placeholder — Adama",
+      "latitude": 8.55,
+      "longitude": 39.28,
+      "verified_by": "[VERIFY] synthetic seed — phone-verify before use",
+      "last_verified": "2026-10-01",
+      "needs": [
+        "police"
+      ],
+      "town_id": "adama"
+    },
+    {
+      "id": "shelter_adama_verify_1",
+      "kind": "shelter",
+      "name_en": "[VERIFY] Adama shelter intake J (synthetic)",
+      "name_am": "[VERIFY] አዳማ መጠለያ ገቢያ በ (synthetic)",
+      "town": "[VERIFY] Adama",
+      "region": "[VERIFY] Oromia",
+      "phone": "[VERIFY] 022-000-0003",
+      "phone_note": "[VERIFY] Intake phone only — never publish street address",
+      "hours_text": "[VERIFY] Intake by phone — confirm",
+      "status": "full",
+      "serves": "[VERIFY] Women fleeing violence",
+      "languages": [
+        "am",
+        "om"
+      ],
+      "capabilities": [
+        "accepts_children"
+      ],
+      "intake_route": "[VERIFY] Call intake phone or partner referral — never a street address",
+      "verified_by": "[VERIFY] synthetic seed — phone-verify before use",
+      "last_verified": "2026-10-01",
+      "needs": [
+        "shelter",
+        "safety"
+      ],
+      "town_id": "adama"
     },
     {
       "id": "service_unverified_example",
-      "name": "[VERIFY] Unverified example (must not appear in public lists)",
-      "type": "shelter",
+      "kind": "shelter",
+      "name_en": "[VERIFY] Unverified example (must not appear in public lists)",
+      "name_am": "[VERIFY] ያልተረጋገጠ ምሳሌ",
       "town": "[VERIFY] Unknown",
+      "region": null,
       "phone": "[VERIFY] 0000",
+      "phone_note": null,
+      "hours_text": null,
+      "status": "unknown",
+      "serves": null,
+      "languages": [],
+      "capabilities": [],
       "intake_route": null,
-      "address": "[VERIFY-INTERNAL-ONLY] secret street",
       "verified_by": null,
       "last_verified": null,
-      "needs": ["shelter"]
+      "needs": [
+        "shelter"
+      ],
+      "town_id": null
     }
   ]
 }

@@ -80,6 +80,24 @@ playbooks:
 services:
   path: "data/services.json"
 
+towns:
+  path: "data/towns.json"
+
+# Find-help-near-me settings. All defaults marked VERIFY before production.
+nearby:
+  grid_degrees: 0.01  # VERIFY ~1 km coarsening
+  max_age_days: 180  # VERIFY
+  max_radius_km: 15.0  # VERIFY
+  distance_band_step_km: 0.5
+  default_k: 3
+  # Destination coordinates only — never include the user's location.
+  map_link_template: "https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=16/{lat}/{lon}"
+  ethiopia_bbox:  # VERIFY rough public bounding box
+    lat_min: 3.4
+    lat_max: 14.9
+    lon_min: 33.0
+    lon_max: 48.0
+
 rules:
   path: "data/rules/danger_rules.yaml"
 

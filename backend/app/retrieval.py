@@ -339,11 +339,16 @@ def find_services(
     pool = verified_services(services, settings=settings)
     out: list[ServiceEntry] = []
     for entry in pool:
-        if type and entry.type.lower() != type.lower():
+        if type and entry.kind.value.lower() != type.lower():
             continue
         if town and (entry.town or "").lower().find(town.lower()) < 0:
             continue
-        if need and need.lower() not in [n.lower() for n in entry.needs]:
-            continue
+        if need:
+            need_l = need.lower()
+            tags = [n.lower() for n in entry.needs] + [
+                c.lower() for c in entry.capabilities
+            ]
+            if need_l not in tags:
+                continue
         out.append(entry)
     return [public_service_view(e) for e in out]

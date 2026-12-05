@@ -14,7 +14,15 @@ from app.llm import FakeLLMClient, GeminiLLMClient, LLMClient
 from app.playbooks import InMemorySessionStore, PlaybookEngine, get_default_store
 from app.privacy import scrub
 from app.reply import append_sources_and_label, resolve_reply_language, write_reply
+from app.nearby_format import (
+    FIND_HELP_OPTION,
+    SHOW_NEARBY_OPTION,
+    hotline_lines,
+    nearby_for_town,
+    with_find_help,
+)
 from app.retrieval import LawRetriever, find_services
+from app.data_loaders import load_towns
 from app.embeddings import HashingEmbedder, build_embedder
 from app.safety import check as safety_check
 from app.schemas import (
@@ -57,6 +65,22 @@ EMERGENCY_OPTIONS = [
         "label_en": "I need a safe place",
         "label_am": "[VERIFY] ደህንነት ያለው ቦታ እፈልጋለሁ",
     },
+    {
+        "id": "human",
+        "label_en": "Connect me with a person",
+        "label_am": "[VERIFY] ከሰው ጋር አገናኙኝ",
+    },
+    dict(FIND_HELP_OPTION),
+    {
+        "id": "continue",
+        "label_en": "I am safer now — continue",
+        "label_am": "[VERIFY] አሁን ደህና ነኝ — ቀጥል",
+    },
+]
+
+# After hotlines in a crisis, nearby results stay withheld until she chooses.
+EMERGENCY_AFTER_HOTLINE_OPTIONS = [
+    dict(SHOW_NEARBY_OPTION),
     {
         "id": "human",
         "label_en": "Connect me with a person",
@@ -108,18 +132,149 @@ class Pipeline:
 
 
 def _hotline_text(language: str, settings: Settings) -> str:
-    hotlines = find_services(type="hotline", settings=settings)
-    header = (
-        "Emergency / hotline numbers:"
-        if language != "am"
-        else "[VERIFY] የአደጋ ጊዜ / ሆትላይን ቁጥሮች:"
+    return "\n".join(hotline_lines(language, settings))
+
+
+def _town_picker_options(settings: Settings) -> list[dict[str, Any]]:
+    opts: list[dict[str, Any]] = []
+    for town in load_towns(settings=settings):
+        if town.parent_id:
+            continue  # top-level towns only for the compact picker
+        opts.append(
+            {
+                "id": f"nearby_town:{town.id}",
+                "label_en": town.name_en,
+                "label_am": town.name_am,
+            }
+        )
+    opts.append(
+        {
+            "id": "human",
+            "label_en": "Connect me with a person",
+            "label_am": "[VERIFY] ከሰው ጋር አገናኙኝ",
+        }
     )
-    lines = [header]
-    for svc in hotlines:
-        lines.append(f"- {svc.get('name')}: {svc.get('phone') or svc.get('intake_route')}")
-    if len(lines) == 1:
-        lines.append("[VERIFY] Numbers pending verification — shown on screen when available.")
-    return "\n".join(lines)
+    return opts
+
+
+def _handle_find_help(
+    *,
+    sid: str,
+    reply_lang: str,
+    region: str | None,
+    triage_types: list[CaseType],
+    level: DangerLevel,
+    emergency_active: bool,
+    nearby_unlocked: bool,
+    option: str,
+    pipe: Pipeline,
+    cfg: Settings,
+    fallback_used: bool,
+) -> ReplyPayload | None:
+    """Route find_help / show_nearby / nearby_town:* without changing step order."""
+    if option == "find_help" and emergency_active and not nearby_unlocked:
+        # HARD RULE: hotlines first; nearby only after she chooses.
+        intro = (
+            "Emergency numbers come first. Nearby places are available after you choose."
+            if reply_lang != "am"
+            else "[VERIFY] የአደጋ ጊዜ ቁጥሮች መጀመሪያ ናቸው። አቅራቢያ ቦታዎች ከመረጡ በኋላ ይታያሉ።"
+        )
+        return ReplyPayload(
+            reply=f"{intro}\n\n{_hotline_text(reply_lang, cfg)}",
+            options=list(EMERGENCY_AFTER_HOTLINE_OPTIONS),
+            level=level,
+            needs_human=True,
+            sources=[],
+            session_id=sid,
+            fallback_used=fallback_used,
+            case_types=triage_types,
+        )
+
+    if option == "show_nearby":
+        state = pipe.playbooks.ensure_session(sid, case_types=triage_types)
+        state.meta["nearby_unlocked"] = True
+        pipe.store.save(state)
+        prompt = (
+            "Choose your area. We do not store your location. "
+            "Distance for public places is approximate."
+            if reply_lang != "am"
+            else "[VERIFY] አካባቢዎን ይምረጡ። ቦታዎን አንይዝም። ለሕዝብ ቦታዎች ርቀት ግምታዊ ነው።"
+        )
+        return ReplyPayload(
+            reply=prompt,
+            options=_town_picker_options(cfg),
+            level=level,
+            needs_human=False,
+            sources=[],
+            session_id=sid,
+            fallback_used=fallback_used,
+            case_types=triage_types,
+        )
+
+    if option == "find_help":
+        prompt = (
+            "Choose your area to see verified help nearby. "
+            "We do not store your location. On Telegram you can also share a one-time location."
+            if reply_lang != "am"
+            else "[VERIFY] አቅራቢያ የተረጋገጠ እርዳታ ለማየት አካባቢዎን ይምረጡ። ቦታዎን አንይዝም።"
+        )
+        return ReplyPayload(
+            reply=prompt,
+            options=_town_picker_options(cfg),
+            level=level,
+            needs_human=False,
+            sources=[],
+            session_id=sid,
+            fallback_used=fallback_used,
+            case_types=triage_types,
+        )
+
+    if option.startswith("nearby_town:"):
+        if emergency_active and not nearby_unlocked:
+            intro = (
+                "Emergency numbers come first. Nearby places are available after you choose."
+                if reply_lang != "am"
+                else "[VERIFY] የአደጋ ጊዜ ቁጥሮች መጀመሪያ ናቸው። አቅራቢያ ቦታዎች ከመረጡ በኋላ ይታያሉ።"
+            )
+            return ReplyPayload(
+                reply=f"{intro}\n\n{_hotline_text(reply_lang, cfg)}",
+                options=list(EMERGENCY_AFTER_HOTLINE_OPTIONS),
+                level=level,
+                needs_human=True,
+                sources=[],
+                session_id=sid,
+                fallback_used=fallback_used,
+                case_types=triage_types,
+            )
+        town_id = option.split(":", 1)[1]
+        _result, text = nearby_for_town(
+            town_id,
+            need="any",
+            language="am" if reply_lang == "am" else "en",
+            case_types=triage_types,
+            settings=cfg,
+        )
+        opts = with_find_help(
+            [
+                {
+                    "id": "human",
+                    "label_en": "Connect me with a person",
+                    "label_am": "[VERIFY] ከሰው ጋር አገናኙኝ",
+                }
+            ]
+        )
+        return ReplyPayload(
+            reply=text,
+            options=opts,
+            level=level,
+            needs_human=not bool(_result.items),
+            sources=[],
+            session_id=sid,
+            fallback_used=fallback_used or not bool(_result.items),
+            case_types=triage_types,
+        )
+
+    return None
 
 
 def _emergency_reply(language: str, settings: Settings) -> str:
@@ -188,8 +343,38 @@ def handle_message(
     )
     state = pipe.playbooks.ensure_session(sid, case_types=triage_result.types)
 
+    nearby_unlocked = bool(state.meta.get("nearby_unlocked"))
+
     if emergency and option not in {"continue", "safe_now"}:
         pipe.playbooks.set_emergency(sid, True)
+        # find_help / show_nearby / town pick during crisis — hotlines gate nearby.
+        if option in {"find_help", "show_nearby"} or (
+            option and option.startswith("nearby_town:")
+        ):
+            routed = _handle_find_help(
+                sid=sid,
+                reply_lang=reply_lang,
+                region=region,
+                triage_types=triage_result.types,
+                level=triage_result.level,
+                emergency_active=True,
+                nearby_unlocked=nearby_unlocked or option == "show_nearby",
+                option=option,
+                pipe=pipe,
+                cfg=cfg,
+                fallback_used=triage_result.fallback_used,
+            )
+            if routed is not None:
+                log_event(
+                    event_kind="emergency",
+                    region=region,
+                    case_types=triage_result.types,
+                    level=triage_result.level,
+                    referral_human=True,
+                    referral_shelter=False,
+                )
+                return routed
+
         if option == "shelter":
             shelters = find_services(type="shelter", need="shelter", settings=cfg)
             shelter_lines = []
@@ -247,20 +432,43 @@ def handle_message(
     if state.emergency_active and option in {"continue", "safe_now"}:
         pipe.playbooks.set_emergency(sid, False)
 
+    # find_help outside emergency (or after unlock)
+    if option in {"find_help", "show_nearby"} or (
+        option and option.startswith("nearby_town:")
+    ):
+        routed = _handle_find_help(
+            sid=sid,
+            reply_lang=reply_lang,
+            region=region,
+            triage_types=triage_result.types,
+            level=triage_result.level,
+            emergency_active=False,
+            nearby_unlocked=True,
+            option=option,
+            pipe=pipe,
+            cfg=cfg,
+            fallback_used=triage_result.fallback_used,
+        )
+        if routed is not None:
+            return routed
+
     # 4) Playbook step — advance only on explicit option from playbook buttons.
-    if option and option not in {"continue", "shelter", "human"}:
-        try:
-            step = pipe.playbooks.advance(sid, option)
-        except Exception:  # noqa: BLE001 — invalid option keeps current step
-            logger.info("playbook_option_ignored session_hash=%s", _hash(sid))
+    if option and option not in {"continue", "shelter", "human", "find_help", "show_nearby"}:
+        if option.startswith("nearby_town:"):
             step = pipe.playbooks.current_step(sid)
+        else:
+            try:
+                step = pipe.playbooks.advance(sid, option)
+            except Exception:  # noqa: BLE001 — invalid option keeps current step
+                logger.info("playbook_option_ignored session_hash=%s", _hash(sid))
+                step = pipe.playbooks.current_step(sid)
     else:
         step = pipe.playbooks.current_step(sid)
         if step is None:
             pipe.playbooks.ensure_session(sid, case_types=triage_result.types)
             step = pipe.playbooks.current_step(sid)
 
-    options = pipe.playbooks.options_for_step(step) if step else []
+    options = with_find_help(pipe.playbooks.options_for_step(step) if step else [])
 
     # 5) Retrieval
     facts: list[Fact] = []
